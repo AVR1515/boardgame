@@ -196,17 +196,27 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
     }
     case 'avance': {
       await moverFicha(f(ev.jugador), ev.hasta, { alto: ev.hasta - ev.desde >= 6 ? 1.15 : ALTO_SALTO });
-      if (ev.motivo === 'atajo' || ev.motivo === 'duelo' || ev.motivo === 'adivina' || ev.hasta - ev.desde >= 8) celebrar(f(ev.jugador), 1.0);
+      if (ev.motivo === 'atajo' || ev.hasta - ev.desde >= 8) celebrar(f(ev.jugador), 1.0);
       if (ev.motivo === 'carta') mundo.camara?.general();
       await espera(0.15);
       return 0;
     }
-    case 'retroceso': {
-      const fi = f(ev.jugador);
-      fi.viajero.emocion('triste', 1.6);
+    case 'ficha': {
+      ponerJuego({ visual: { ...leer().visual, fichas: ev.fichas } });
+      f(ev.jugador).viajero.emocion('triste', 1.4);
       sonidos.triste();
-      await espera(0.4);
-      await moverFicha(fi, ev.hasta, { alto: 0.55 });
+      if (ev.a !== null) { f(ev.a).viajero.emocion('celebra', 1.2); }
+      await espera(0.9);
+      return 0;
+    }
+    case 'eliminado': {
+      const fi = f(ev.jugador);
+      mundo.camara?.seguir(fi.viajero.grupo);
+      fi.viajero.emocion('triste', 1.6);
+      await espera(1.0);
+      await anima(0.5, (u) => { fi.viajero.grupo.scale.setScalar(1 - suave(u)); });
+      fi.viajero.grupo.visible = false;
+      fi.viajero.grupo.scale.setScalar(1);
       return 0;
     }
     case 'duelo': {
@@ -283,8 +293,8 @@ export const director = {
     this.reiniciar();
   },
   /** Coloca fichas, rosa y huellas como estaban al guardar, sin animar el camino. */
-  restaurar(pos: number[], rosa: number, huellas: Record<number, import('../motor/index.ts').Carta>): void {
-    mundo.fichas.forEach((fi) => colocarFicha(fi, pos[fi.i] ?? 0));
+  restaurar(pos: number[], rosa: number, huellas: Record<number, import('../motor/index.ts').Carta>, fuera: boolean[] = []): void {
+    mundo.fichas.forEach((fi) => { colocarFicha(fi, pos[fi.i] ?? 0); fi.viajero.grupo.visible = !fuera[fi.i]; });
     mundo.rosa?.fijar(rosa);
     Object.entries(huellas).forEach(([c, carta]) => { void mundo.huellas?.dejar(Number(c), carta); });
   },
@@ -298,7 +308,7 @@ export const director = {
   },
   /** Pone las fichas en la salida y la rosa como al empezar. */
   reiniciar(): void {
-    mundo.fichas.forEach((fi) => { fi.viajero.fijarAplaste(0); colocarFicha(fi, 0); });
+    mundo.fichas.forEach((fi) => { fi.viajero.fijarAplaste(0); fi.viajero.grupo.visible = true; colocarFicha(fi, 0); });
     mundo.rosa?.fijar(0);
     mundo.huellas?.limpiar();
     mundo.efectos?.limpiar();

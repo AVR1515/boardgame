@@ -12,7 +12,7 @@ import { SimboloPalo } from './Simbolos.tsx';
 function textoPregunta(q: Pregunta, rumbo: string, pos: number): { titulo: string; boton: string } {
   switch (q.tipo) {
     case 'carta': return { titulo: `Tu turno · manda ${rumbo}`, boton: 'Jugar esta carta' };
-    case 'duelo': return { titulo: `Duelo contra ${NOMBRES[q.contra!]}: gana el número más alto (un giro vale 0).`, boton: 'Jugar esta carta' };
+    case 'duelo': return { titulo: `Duelo contra ${NOMBRES[q.contra!]}: el número más alto gana una ficha (un giro vale 0).`, boton: 'Jugar esta carta' };
     case 'cambio': return { titulo: `Encontraste una huella (${nombreCartaCompleto(q.huella!)}). Toca la carta que dejas a cambio, o sigue sin cambiarla.`, boton: 'Dejar esta carta y llevarme la huella' };
     case 'rosa': return { titulo: 'Gira la rosa: ¿qué palo quieres que apunte a tu zona?', boton: '' };
     case 'amiga': return { titulo: 'Mano amiga: ¿con quién avanzas 2 pasos?', boton: '' };

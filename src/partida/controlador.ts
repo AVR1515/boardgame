@@ -44,7 +44,7 @@ export async function nuevaPartida(np: number, dificultad: Dificultad, miViajero
   const r = correrBots(r0.estado, [...r0.eventos]);
   poner({
     pantalla: 'juego', pausa: false, historialAbierto: false, panel: null, listo: null, tutorial: opc.tutorial ? 0 : null, config, estado: r.estado,
-    visual: { rumbo: null, rosa: 0, pos: Array(np).fill(0), ronda: 0, turno: null },
+    visual: { rumbo: null, rosa: 0, pos: Array(np).fill(0), ronda: 0, fichas: r0.estado.fichas.slice(), turno: null },
     mesa: null, rumboPopup: null, duelo: null, nube: null, historial: [], resultado: null,
   });
   await director.prepararPartida(np);
@@ -62,11 +62,11 @@ export async function continuarPartida(): Promise<boolean> {
   probAzar = AZAR_POR_DIFICULTAD[config.dificultad];
   poner({
     pantalla: 'juego', pausa: false, historialAbierto: false, panel: null, listo: null, tutorial: null, config, estado,
-    visual: { rumbo: estado.rumbo, rosa: estado.rosa, pos: estado.pos.slice(), ronda: estado.ronda, turno: null },
+    visual: { rumbo: estado.rumbo, rosa: estado.rosa, pos: estado.pos.slice(), ronda: estado.ronda, fichas: estado.fichas.slice(), turno: null },
     mesa: null, rumboPopup: null, duelo: null, nube: null, historial: g.historial ?? [], resultado: null,
   });
   await director.prepararPartida(config.np);
-  director.restaurar(estado.pos, estado.rosa, estado.huellas);
+  director.restaurar(estado.pos, estado.rosa, estado.huellas, estado.fuera);
   return true;
 }
 

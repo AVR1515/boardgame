@@ -18,8 +18,8 @@ function valorCasilla(v: Vista, pos: number): number {
   let r = 0;
   if (t === 'atajo') r += 3;
   else if (t === v.rumbo) r += 1;
-  else if (t === 'adivina') r += 0.6;
-  else if (t === 'duelo') r += 0.4;
+  else if (t === 'adivina') r += 1.2;
+  else if (t === 'duelo') r += 1.0;
   if (v.huellas[pos % N]) r += 0.4;
   return r;
 }
@@ -76,7 +76,11 @@ export function decidir(v: Vista, q: Pregunta, azar: () => number, probAzar = 0)
     return [0, 1, 2, 3].reduce((a, x) => ((cnt[PALOS[x]] || 0) > (cnt[PALOS[a]] || 0) ? x : a), 0);
   }
   if (q.tipo === 'amiga') return q.opciones.reduce((a, o) => (v.pos[o] < v.pos[a] ? o : a), q.opciones[0]);
-  if (q.tipo === 'rival') return q.opciones.reduce((a, o) => (v.pos[o] > v.pos[a] ? o : a), q.opciones[0]);
+  if (q.tipo === 'rival') {
+    // Quitarle la última ficha a alguien lo saca del juego; si no, el que va más adelante.
+    const pt = (o: number) => (v.fichas[o] <= 1 ? 100 : 0) + v.pos[o];
+    return q.opciones.reduce((a, o) => (pt(o) > pt(a) ? o : a), q.opciones[0]);
+  }
   if (q.tipo === 'palo') {
     // Los palos que yo tengo menos son los que más probablemente tiene el rival.
     const cnt = PALOS.map((k) => h.filter((c) => esNumero(c) && c.k === k).length);

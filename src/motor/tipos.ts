@@ -18,6 +18,10 @@ export interface Estadisticas {
   adivina: number;
   descansos: number;
   rondas: number;
+  /** Jugadores que se quedaron sin fichas. */
+  eliminados: number;
+  /** 1 si la partida la ganó el último con fichas (no por llegar a la meta). */
+  porFichas: number;
 }
 
 // ─── Preguntas (decisiones pendientes) y acciones ──────────────────────────
@@ -85,6 +89,8 @@ export interface Estado {
   rng: number;
   etapa: Etapa;
   ronda: number;
+  /** Quién empezó la primera ronda (sorteado). */
+  inicial: number;
   pos: number[];
   mano: Carta[][];
   mazo: Carta[];
@@ -98,6 +104,11 @@ export interface Estado {
   ultima: { jugador: number; carta: CartaNumero } | null;
   pendientes: Pregunta[];
   ctx: CtxRonda;
+  /** Fichas de vida de cada jugador. Con 0 quedas fuera. */
+  fichas: number[];
+  fuera: boolean[];
+  /** Orden en que se fue quedando fuera la gente. */
+  ordenFuera: number[];
   gana: number | null;
   stats: Estadisticas;
 }
@@ -105,11 +116,14 @@ export interface Estado {
 export interface Config {
   np: number;
   semilla: number;
+  /** Fichas de cada jugador al empezar (por omisión FICHAS_INICIALES). */
+  fichas?: number;
 }
 
 // ─── Eventos ───────────────────────────────────────────────────────────────
 
-export type MotivoAvance = 'carta' | 'descanso' | 'amiga' | 'companeros' | 'palo' | 'atajo' | 'duelo' | 'adivina';
+export type MotivoAvance = 'carta' | 'descanso' | 'amiga' | 'companeros' | 'palo' | 'atajo';
+export type MotivoFicha = 'ultimo' | 'duelo' | 'adivina';
 
 /**
  * Eventos ordenados que produce el motor. Los que llevan `para` son privados de ese jugador
@@ -135,7 +149,9 @@ export type Evento =
   | { t: 'companeros'; jugadores: number[]; numero: number }
   | { t: 'huella_dejada'; jugador: number; casilla: number; carta: Carta; reemplaza: Carta | null }
   | { t: 'avance'; jugador: number; desde: number; hasta: number; motivo: MotivoAvance }
-  | { t: 'retroceso'; jugador: number; desde: number; hasta: number; motivo: 'adivina' }
+  /** `jugador` pierde una ficha; `a` la recibe (null = se va al centro). `fichas` = cuántas tiene cada uno después. */
+  | { t: 'ficha'; jugador: number; a: number | null; motivo: MotivoFicha; fichas: number[] }
+  | { t: 'eliminado'; jugador: number }
   | { t: 'casilla'; jugador: number; casilla: number; tipo: TipoCasilla }
   | { t: 'duelo'; retador: number; rival: number; cartaRetador: Carta; cartaRival: Carta; ganador: number | null }
   | { t: 'adivina_prediccion'; jugador: number; de: number; palo: Palo }
@@ -159,6 +175,8 @@ export interface Vista {
   pos: number[];
   mano: Carta[];
   cartasEnMano: number[];
+  fichas: number[];
+  fuera: boolean[];
   rumbo: Palo | null;
   rosa: number;
   huellas: Record<number, Carta>;

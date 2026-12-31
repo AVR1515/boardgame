@@ -39,7 +39,7 @@ export interface Juego {
   tutorial: number | null;
   estado: Estado | null;
   /** Lo que el director ya mostró. */
-  visual: { rumbo: Palo | null; rosa: number; pos: number[]; ronda: number; /** A quién le toca (null = ninguno todavía). */ turno: number | null };
+  visual: { rumbo: Palo | null; rosa: number; pos: number[]; ronda: number; /** Fichas de vida de cada jugador. */ fichas: number[]; /** A quién le toca (null = ninguno todavía). */ turno: number | null };
   mesa: CartaMesa[] | null;
   rumboPopup: Palo | null;
   duelo: Duelo | null;
@@ -53,7 +53,7 @@ export const useJuego = create<Juego>(() => ({
   config: { np: 4, dificultad: 'normal', viajeros: [0, 1, 2, 3, 4, 5], miViajero: 0, humanos: 1 },
   panel: null, listo: null, tutorial: null,
   estado: null,
-  visual: { rumbo: null, rosa: 0, pos: [], ronda: 0, turno: null },
+  visual: { rumbo: null, rosa: 0, pos: [], ronda: 0, fichas: [], turno: null },
   mesa: null, rumboPopup: null, duelo: null, nube: null, historial: [], resultado: null,
 }));
 
@@ -69,16 +69,16 @@ export function humanoActivo(estado: Estado | null, humanos: number): number | n
 
 // ── Guardado automático (se retoma al volver) ──
 const CLAVE_GUARDADO = 'rumbo-partida';
-export interface Guardado { v: 2; estado: Estado; config: Config; historial?: { ronda: number; lineas: string[] }[] }
+export interface Guardado { v: 3; estado: Estado; config: Config; historial?: { ronda: number; lineas: string[] }[] }
 export function hayGuardado(): boolean { try { return localStorage.getItem(CLAVE_GUARDADO) !== null; } catch { return false; } }
 export function cargarGuardado(): Guardado | null {
-  try { const g = JSON.parse(localStorage.getItem(CLAVE_GUARDADO) ?? 'null') as Guardado | null; return g && g.v === 2 && g.estado ? g : null; } catch { return null; }
+  try { const g = JSON.parse(localStorage.getItem(CLAVE_GUARDADO) ?? 'null') as Guardado | null; return g && g.v === 3 && g.estado ? g : null; } catch { return null; }
 }
 export function borrarGuardado(): void { try { localStorage.removeItem(CLAVE_GUARDADO); } catch { /* sin almacenamiento */ } }
 useJuego.subscribe((s, prev) => {
   if (s.estado === prev.estado || !s.estado || s.config.tutorial) return;
   try {
     if (s.estado.gana !== null) localStorage.removeItem(CLAVE_GUARDADO);
-    else localStorage.setItem(CLAVE_GUARDADO, JSON.stringify({ v: 2, estado: s.estado, config: s.config, historial: s.historial.slice(-40) } satisfies Guardado));
+    else localStorage.setItem(CLAVE_GUARDADO, JSON.stringify({ v: 3, estado: s.estado, config: s.config, historial: s.historial.slice(-40) } satisfies Guardado));
   } catch { /* sin almacenamiento */ }
 });

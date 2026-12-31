@@ -10,6 +10,8 @@ export interface OpcionesPartida {
   semilla: number;
   /** Probabilidad de escoger carta al azar por jugador (1 = siempre al azar). Por omisión 0 (difícil). */
   azar?: number[];
+  /** Fichas de vida iniciales (por omisión FICHAS_INICIALES). */
+  fichas?: number;
   /** Se llama con cada estado intermedio (para verificar invariantes). */
   alCambiar?: (e: Estado, eventos: Evento[]) => void;
   guardarEventos?: boolean;
@@ -27,7 +29,7 @@ export interface ResumenPartida {
 
 export function jugarPartida(o: OpcionesPartida): ResumenPartida {
   const azarBots = crearAzar(o.semilla ^ 0x5bd1e995);
-  let r = crearPartida({ np: o.np, semilla: o.semilla });
+  let r = crearPartida({ np: o.np, semilla: o.semilla, fichas: o.fichas });
   const todos: Evento[] = o.guardarEventos ? [...r.eventos] : [];
   o.alCambiar?.(r.estado, r.eventos);
   let n = 0;

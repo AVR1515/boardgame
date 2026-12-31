@@ -3,7 +3,7 @@
 Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el diseño visual aprobado y las reglas de referencia, en `referencia/`.
 
 ## Reglas del proyecto
-- **Reglas vigentes: «Rumbo por turnos» (v0.10.0, aprobado por el usuario), en `src/motor`.** `referencia/motor.js` y `src/motor-clasico` son las reglas ORIGINALES (todos a la vez); quedan como respaldo y para `?lab`. No cambiar reglas sin preguntar; si algo no funciona, proponerlo.
+- **Reglas vigentes: «Rumbo por turnos» (v0.10.0 turnos, v0.11.0 fichas de vida; aprobado por el usuario), en `src/motor`.** `referencia/motor.js` y `src/motor-clasico` son las reglas ORIGINALES (todos a la vez); quedan como respaldo y para `?lab`. No cambiar reglas sin preguntar; si algo no funciona, proponerlo.
 - Trabajo por fases (sección 12 del PROMPT). **Al terminar cada fase: dejar algo abrible, mostrar capturas y esperar aprobación.** No pasar a la siguiente sin ella.
 - Mirar capturas en un navegador real (teléfono y computadora) antes de decir que algo está listo.
 - Tono alegre; sin violencia, apuestas ni compras. No copiar la identidad de otros juegos.
@@ -42,7 +42,7 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Sonido: `sonidos.companeros()`, `sonidos.fanfarria()` nuevos (todo sintetizado).
 
 ## Rumbo por turnos (v0.10.0) — motor actual (`src/motor`)
-- Cada ronda: se vira un rumbo; cada jugador juega **un turno** (el que empieza rota). En su turno juega UNA carta (`carta_jugada`, pública) o `DESCANSAR` (=10; cambia la mano y avanza 1). Número: avanza `n` (+3 si es el palo de su zona, +2 si es el palo del rumbo; `desglose`). Giros: avanzan 1 además de su efecto (rosa, amiga, relevo, espejo = repite `estado.ultima`). Compañeros: mismo número que la última carta con número de otro → los dos +2. Huella: carta «en casa» queda en la casilla de salida del movimiento; caer sobre una permite cambiarla. Casillas: palo del rumbo +1, atajo +3, duelo (cada uno una carta; mayor +3), adivina (¿tiene ese palo en la mano? → +2 / el otro −2). Al terminar la ronda la rosa gira un cuarto. META = 96 (tres vueltas); quien llega cierra la ronda y gana el que llegó más lejos.
+- Cada ronda: se vira un rumbo; cada jugador juega **un turno** (el que empieza rota). En su turno juega UNA carta (`carta_jugada`, pública) o `DESCANSAR` (=10; cambia la mano y avanza 1). Número: avanza `n` (+3 si es el palo de su zona, +2 si es el palo del rumbo; `desglose`). Giros: avanzan 1 además de su efecto (rosa, amiga, relevo, espejo = repite `estado.ultima`). Compañeros: mismo número que la última carta con número de otro → los dos +2. Huella: carta «en casa» queda en la casilla de salida del movimiento; caer sobre una permite cambiarla. Casillas: palo del rumbo +1, atajo +3, duelo (cada uno una carta; el mayor se lleva una ficha del otro), adivina (¿tiene ese palo en la mano? → te da una ficha). **Fichas de vida (v0.11.0):** 5 por jugador (`FICHAS_INICIALES`); al terminar cada ronda quien va último pierde una (empate: nadie); sin fichas = fuera (`fuera`, `ordenFuera`); gana el último con fichas o, si alguien llega a META = 64 (dos vueltas; anillo en la ficha en físico), quien llegó más lejos al cerrar la ronda. La primera ronda la empieza un jugador sorteado (`inicial`). Eventos `ficha`, `eliminado`. Simulación: `npm run simular` (también con 5 fichas y 3 fichas: parámetro `fichas`).
 - Estado `version: 2`; `ctx = {orden, t, sub, resp, carta, …}`; preguntas: carta, rosa, amiga, rival, palo, duelo (simultáneo), cambio. `npm run simular` (motor actual) y `npm run simular:clasico`.
 - Director: eventos `turno`, `carta_jugada`, `valor_carta`, `descanso` (nuevos); `visual.turno` marca de quién es el turno.
 
@@ -83,5 +83,6 @@ Versión: se cambia en `package.json` (formato `0.7.0`; la app la muestra como `
 - El motor admite de **2 a 6** jugadores (cambio pedido por el usuario tras la fase 4; antes 3–6). Con 2 las reglas no cambian: el 1.º de la ronda gana 5 pasos y el 2.º 3. Simulación de 1,000 partidas con 2 jugadores: todas terminan, mediana 14 rondas, asientos 52.6 % / 47.4 %.
 
 ## Dudas abiertas sobre las reglas
+- Duración: con 64 pasos y 5 fichas, ≈6–7 rondas (2 jugadores ≈6). Si se siente corta, opciones: meta de 96 pasos (≈10 rondas) o más fichas.
 - **Desempate final:** `motor.js` mide la carta más fuerte con la rosa ya girada y las posiciones finales, no las de la comparación. Se portó igual (fiel); se propone medirla al comparar.
 - Caso extremo sin cartas para reponer (mazo y descarte vacíos): el motor lo tolera (mano con menos de 4), pero no ocurre en 10,000+ partidas simuladas.

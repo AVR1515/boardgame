@@ -28,7 +28,7 @@ const LECCIONES: Leccion[] = [
   },
   {
     titulo: '¡Ya sabes jugar!',
-    texto: 'Las casillas especiales (Atajo, Duelo y Adivina) y las huellas las irás descubriendo. En «Pausa → Reglas» tienes todo resumido. ¡A ganar la carrera!',
+    texto: 'Cuidado con tus fichas: empiezas con 5 y, al final de cada ronda, quien va más atrás pierde una. Duelo y Adivina te las quitan o te las dan. Sin fichas, quedas fuera. Lo demás (Atajo y huellas) lo irás descubriendo. En «Pausa → Reglas» tienes todo resumido. ¡A ganar la carrera!',
     cuando: (c) => c.decidiendo && c.ronda >= 5,
     boton: 'Seguir jugando',
   },

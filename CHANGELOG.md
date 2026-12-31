@@ -6,7 +6,15 @@ Formato `vMAYOR.MENOR.PARCHE`. La versión actual se ve en la app (pantalla de i
 - **MENOR** (v0.8.0, v0.9.0…): funciones o mejoras visibles nuevas, o un cambio de reglas aprobado.
 - **PARCHE** (v0.7.1, v0.7.2…): correcciones y ajustes pequeños.
 
-## v0.10.1 — Aviso de versión nueva (versión actual)
+## v0.11.0 — Fichas de vida (versión actual)
+- **Cambio de reglas aprobado:** cada jugador empieza con **5 fichas** (con 3, las partidas de 2 jugadores duraban solo 4 rondas). Sin fichas, quedas fuera.
+- Al final de cada ronda, **quien va más atrás pierde una ficha** (empate en el último lugar: nadie). **Duelo:** quien gana se lleva una ficha del otro (ya no avanza 3). **Adivina:** si aciertas, el rival te da una ficha (ya no retrocede).
+- Gana quien llega primero a la meta o el **último con fichas**. La meta baja a **2 vueltas (64 pasos)**: en físico, un anillo en la ficha marca la primera vuelta.
+- Quién empieza la primera ronda se sortea (antes el asiento 0 salía perdiendo: 19,5 % frente a 30,8 % del asiento 3 en 4 jugadores; ahora 22–27 %).
+- Interfaz: las fichas de cada jugador se ven en la barra de arriba; el eliminado sale del tablero; reglas y tutorial actualizados. Las partidas guardadas con el diseño anterior ya no se pueden continuar.
+- Simulación (600 partidas): 6–7 rondas por partida, ≈0,4 eliminados por partida con 4 jugadores; jugar siempre la carta más alta pierde (23 % frente a 77 % en 2 jugadores).
+
+## v0.10.1 — Aviso de versión nueva
 - El aviso «Hay una versión nueva» flota como tarjeta abajo del inicio, en una línea y con botón grande; ya no estrecha los botones.
 
 ## v0.10.0 — Rumbo por turnos

@@ -5,7 +5,9 @@ export function Reglas() {
   return (
     <div className="reglas">
       <h3>La meta</h3>
-      <p>Ser el primero en dar <b>tres vueltas</b> a la ruta de 32 casillas (96 pasos). No hay dados: avanzas con las cartas que tú escoges.</p>
+      <p>Ser el primero en dar <b>dos vueltas</b> a la ruta de 32 casillas (64 pasos), o ser el <b>último que conserve fichas</b>. No hay dados: avanzas con las cartas que tú escoges.</p>
+      <h3>Tus fichas</h3>
+      <p>Cada jugador empieza con <b>5 fichas</b>. Al terminar cada ronda, <b>quien va más atrás pierde una</b> (si hay empate en el último lugar, nadie). Si te quedas sin fichas, quedas fuera. Para recordar la vuelta, pon un anillo en tu ficha al terminar la primera.</p>
       <h3>Tu mano</h3>
       <p>Siempre tienes <b>cuatro cartas</b>. Hay cartas con número (1 al 9) en cuatro palos y cartas de giro.</p>
       <p className="palos"><SimboloPalo palo="sol" caja /> Sol <SimboloPalo palo="mar" caja /> Mar <SimboloPalo palo="monte" caja /> Monte <SimboloPalo palo="flor" caja /> Flor</p>
@@ -34,13 +36,13 @@ export function Reglas() {
       <ul>
         <li><b>De palo:</b> si es el palo que manda, avanzas 1 más.</li>
         <li><b>Atajo:</b> avanzas 3 más.</li>
-        <li><b>Duelo:</b> retas a un rival. Cada uno juega una carta de su mano y el número más alto avanza 3. Un giro vale 0. En empate no pasa nada. Los dos reponen.</li>
-        <li><b>Adivina:</b> escoges a un rival y nombras un palo. Si tiene en la mano alguna carta con número de ese palo, avanzas 2 y él retrocede 2.</li>
+        <li><b>Duelo:</b> retas a un rival. Cada uno juega una carta de su mano y el número más alto <b>gana una ficha del otro</b>. Un giro vale 0. En empate no pasa nada. Los dos reponen.</li>
+        <li><b>Adivina:</b> escoges a un rival y nombras un palo. Si tiene en la mano alguna carta con número de ese palo, <b>te da una ficha</b>.</li>
       </ul>
       <h3>Huellas</h3>
       <p>Si juegas «en casa», tu carta se queda boca arriba en la casilla de donde saliste (no en la salida). Quien caiga después sobre ella puede cambiarla por una carta de su mano.</p>
       <h3>El final</h3>
-      <p>Cuando alguien llega a la meta, los demás juegan su turno de esa ronda y gana quien llegó más lejos. Si empatan, gana quien llegó primero.</p>
+      <p>Cuando alguien llega a la meta, los demás juegan su turno de esa ronda y gana quien llegó más lejos (si empatan, quien llegó primero). También gana quien se quede como único jugador con fichas.</p>
       <h3>Cómo se maneja</h3>
       <p>Toca una carta para levantarla (verás cuánto avanza) y tócala otra vez para jugarla. También sirven las teclas <b>1 a 4</b> y <b>Enter</b>. Las cartas marcadas «Manda» son del palo que manda y las marcadas «+3» valen más en tu zona.</p>
     </div>

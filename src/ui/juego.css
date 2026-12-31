@@ -306,3 +306,6 @@ legend { font:800 16px Figtree, sans-serif; margin:0 auto 8px; }
   .dif button b { font-size:17px; } .dif button small { font-size:13px; }
   .elige-viajero button { font-size:16px; }
 }
+
+.fichas { display:inline-flex; gap:2px; margin-left:4px; white-space:nowrap; vertical-align:middle; }
+.fichas i { width:7px; height:7px; transform:rotate(45deg); border:1.5px solid var(--tinta); border-radius:2px; box-shadow:0 1px 0 rgba(0,0,0,.25); }

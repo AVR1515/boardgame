@@ -20,7 +20,8 @@ describe('motor por turnos', () => {
     expect(estado.pendientes).toHaveLength(1);
     expect(estado.pendientes[0].tipo).toBe('carta');
     expect(estado.pendientes[0].jugador).toBe(estado.ctx.orden[0]);
-    expect(estado.ctx.orden).toEqual([0, 1, 2]);
+    expect(estado.ctx.orden[0]).toBe(estado.inicial);
+    expect(estado.ctx.orden).toHaveLength(3);
   });
 
   it('el que empieza rota cada ronda', () => {
@@ -32,7 +33,8 @@ describe('motor por turnos', () => {
       r = resp(r.estado, decidir(vistaPara(r.estado, q.jugador), q, az));
       if (inicia.length < r.estado.ronda) inicia.push(r.estado.ctx.orden[0]);
     }
-    expect(inicia.slice(0, 3)).toEqual([0, 1, 2]);
+    const ini = r.estado.inicial;
+    expect(inicia.slice(0, 3)).toEqual([ini % 3, (ini + 1) % 3, (ini + 2) % 3]);
   });
 
   it('una carta con número avanza su valor y el bono «en casa» (+3) y de rumbo (+2)', () => {
@@ -102,10 +104,38 @@ describe('motor por turnos', () => {
     for (const np of [2, 3, 4, 5, 6]) for (let s = 1; s <= 25; s++) {
       const r = jugarPartida({ np, semilla: s * 131, azar: Array(np).fill(0.3) });
       expect(r.estado.gana).not.toBeNull();
-      expect(r.estado.pos[r.ganador]).toBeGreaterThanOrEqual(META);
+      if (!r.estado.stats.porFichas) expect(r.estado.pos[r.ganador]).toBeGreaterThanOrEqual(META);
+      else expect(r.estado.fuera.filter((x) => !x)).toHaveLength(1);
       const ids = todasLasCartas(r.estado).map((c) => c.id).sort((a, b) => a - b);
       expect(ids).toEqual(Array.from({ length: 48 }, (_, i) => i));
     }
+  });
+
+  it('cada jugador empieza con 5 fichas; el último de la ronda pierde una y quien se queda sin fichas sale', () => {
+    const { estado } = crearPartida({ np: 3, semilla: 21 });
+    expect(estado.fichas).toEqual([5, 5, 5]);
+    let hubo = false;
+    for (let s = 1; s <= 40 && !hubo; s++) {
+      const r = jugarPartida({ np: 3, semilla: s * 13, fichas: 1, guardarEventos: true });
+      const ev = r.eventos;
+      if (ev.some((x) => x.t === 'eliminado')) {
+        hubo = true;
+        const fuera = ev.filter((x) => x.t === 'eliminado').map((x) => (x.t === 'eliminado' ? x.jugador : -1));
+        expect(r.estado.fuera.filter(Boolean)).toHaveLength(fuera.length);
+        for (const j of fuera) expect(r.estado.fichas[j]).toBe(0);
+        expect(fuera).not.toContain(r.ganador);
+        // El ranking pone al ganador primero y a los eliminados al final.
+        const fin = ev.find((x) => x.t === 'partida_terminada');
+        expect(fin && fin.t === 'partida_terminada' ? fin.ranking[0] : -1).toBe(r.ganador);
+      }
+    }
+    expect(hubo).toBe(true);
+  });
+
+  it('con una sola ficha gana el último que queda con fichas', () => {
+    let porFichas = 0;
+    for (let s = 1; s <= 60; s++) if (jugarPartida({ np: 2, semilla: s * 29, fichas: 1 }).estado.stats.porFichas) porFichas++;
+    expect(porFichas).toBeGreaterThan(0);
   });
 
   it('la estrategia importa: quien juega al azar gana muy poco', () => {

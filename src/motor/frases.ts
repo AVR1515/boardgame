@@ -47,18 +47,25 @@ export function frase(ev: Evento, nombres: string[], yo: number | null = 0): str
       if (ev.motivo === 'palo') return `${v(ev.jugador, 'caes', 'cae')} en el palo que manda y ${ev.jugador === yo ? 'avanzas' : 'avanza'} 1 más.`;
       if (ev.motivo === 'atajo') return `${v(ev.jugador, 'tomas', 'toma')} un atajo de 3.`;
       return null;
-    case 'retroceso':
-      return `${v(ev.jugador, 'retrocedes', 'retrocede')} 2 pasos.`;
+    case 'ficha': {
+      const quien = ev.jugador === yo ? 'Pierdes' : `${nombres[ev.jugador]} pierde`;
+      const resto = ev.fichas[ev.jugador];
+      const queda = `(${resto === 0 ? 'ninguna' : resto})`;
+      if (ev.a === null) return `${quien} una ficha por ir en último lugar ${queda}.`;
+      return `${quien} una ficha y se la ${ev.a === yo ? 'llevas tú' : 'lleva ' + nombres[ev.a]} ${queda}.`;
+    }
+    case 'eliminado':
+      return ev.jugador === yo ? 'Te quedaste sin fichas: quedas fuera.' : `${nombres[ev.jugador]} se quedó sin fichas y queda fuera.`;
     case 'adivina_prediccion':
       return `${v(ev.jugador, 'dices', 'dice')} que ${ev.de === yo ? 'tienes' : nombres[ev.de] + ' tiene'} cartas de ${NOMBRE_PALO[ev.palo]}.`;
     case 'adivina_resultado':
       return ev.acierto
-        ? `${v(ev.jugador, 'aciertas', 'acierta')} y ${ev.jugador === yo ? 'le robas' : 'le roba'} 2 pasos.`
+        ? `${v(ev.jugador, 'aciertas', 'acierta')}.`
         : `${v(ev.jugador, 'fallas', 'falla')} la adivinanza.`;
     case 'duelo': {
       if (ev.ganador === null) return `Duelo empatado entre ${nom(ev.retador)} y ${nom(ev.rival)}.`;
       const x = esGiro(ev.cartaRetador) ? 0 : ev.cartaRetador.n, y = esGiro(ev.cartaRival) ? 0 : ev.cartaRival.n;
-      return `${v(ev.ganador, 'ganas', 'gana')} el duelo, ${Math.max(x, y)} contra ${Math.min(x, y)}, y ${ev.ganador === yo ? 'avanzas' : 'avanza'} 3.`;
+      return `${v(ev.ganador, 'ganas', 'gana')} el duelo, ${Math.max(x, y)} contra ${Math.min(x, y)}.`;
     }
     case 'huella_recogida':
       return `${v(ev.jugador, 'recoges', 'recoge')} la huella: ${nombreCarta(ev.recogida)}.`;

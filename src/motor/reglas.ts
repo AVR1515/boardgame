@@ -15,7 +15,9 @@ export const NOMBRE_ZONA = ['Norte', 'Este', 'Sur', 'Oeste'];
 /** Casillas de la ruta. */
 export const N = 32;
 /** Pasos para ganar: dos vueltas. */
-export const META = 96;
+export const META = 64;
+/** Fichas de vida con las que empieza cada jugador. */
+export const FICHAS_INICIALES = 5;
 /** Bonos de una carta con número. */
 export const BONO_CASA = 3;
 export const BONO_RUMBO = 2;

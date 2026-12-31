@@ -163,7 +163,7 @@ export function Resultados() {
               <span className="pos">{i + 1}.º</span>
               <span className="punto" style={{ background: COLOR_JUGADOR[j] }} />
               <b>{NOMBRES[j]}</b>
-              <small>{estado ? `${Math.min(estado.pos[j], META)} de ${META} pasos` : ''}</small>
+              <small>{estado ? (estado.fuera[j] ? 'sin fichas' : `${Math.min(estado.pos[j], META)} de ${META} pasos · ${estado.fichas[j]} ${estado.fichas[j] === 1 ? 'ficha' : 'fichas'}`) : ''}</small>
             </li>
           ))}
         </ol>
