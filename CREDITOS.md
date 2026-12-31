@@ -8,3 +8,7 @@ Las letras Unbounded y Figtree (SIL Open Font License) se añadirán en la fase 
 
 ## Fase 3
 - **Unbounded** (títulos y números) y **Figtree** (texto): SIL Open Font License 1.1, uso comercial permitido. Se instalan con `@fontsource-variable/unbounded` y `@fontsource-variable/figtree` y se guarda solo el subconjunto latino dentro de la app (`src/fuentes.css`), para que funcionen sin internet.
+
+## Fase 4
+- Los seis viajeros (coquí, tortuga, colibrí, cangrejo, cabra, zorro), los paisajes, el podio y el confeti son geometría propia hecha con código (sin modelos ni texturas externas). Los retratos de `public/viajeros/` son capturas de esos mismos modelos.
+- Sonidos: sintetizados con Web Audio, sin archivos.

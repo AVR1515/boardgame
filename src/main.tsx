@@ -6,6 +6,8 @@ const q = new URLSearchParams(location.search);
 
 if (q.has('lab')) {
   void import('./lab/main.tsx'); // laboratorio de reglas (fase 1)
+} else if (q.has('viajeros')) {
+  void import('./ui/Galeria.tsx').then(({ Galeria }) => createRoot(raiz).render(<StrictMode><Galeria /></StrictMode>)); // galería de personajes (fase 4)
 } else if (q.has('prueba')) {
   void import('./ui/PruebaSensacion.tsx').then(({ PruebaSensacion }) => createRoot(raiz).render(<StrictMode><PruebaSensacion /></StrictMode>)); // prueba de sensación (fase 2)
 } else {

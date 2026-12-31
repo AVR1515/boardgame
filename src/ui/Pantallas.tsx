@@ -7,6 +7,7 @@ import { nuevaPartida, volverAlInicio } from '../partida/controlador.ts';
 import { activarAudio } from '../director/sonido.ts';
 import { useAjustes } from '../ajustes.ts';
 import { reloj } from '../director/tiempo.ts';
+import { VIAJEROS } from '../escena/viajeros/index.ts';
 
 export function Inicio() {
   return (
@@ -26,6 +27,7 @@ export function Preparar() {
   const cfg = useJuego((s) => s.config);
   const [np, setNp] = useState(cfg.np);
   const [dif, setDif] = useState<Dificultad>(cfg.dificultad);
+  const [yo, setYo] = useState(cfg.miViajero);
   const dificultades: [Dificultad, string, string][] = [['facil', 'Fácil', 'Los rivales se equivocan a menudo'], ['normal', 'Normal', 'Una partida pareja'], ['dificil', 'Difícil', 'Rivales que casi no fallan']];
   return (
     <main className="pantalla preparar">
@@ -34,14 +36,22 @@ export function Preparar() {
         <legend>¿Cuántos jugadores?</legend>
         <div className="seg">{[3, 4, 5, 6].map((n) => <button key={n} className={np === n ? 'on' : ''} aria-pressed={np === n} onClick={() => setNp(n)}>{n}</button>)}</div>
         <p className="nota">Tú y {np - 1} rivales automáticos.</p>
-        <ul className="viajeros" aria-label="Jugadores">{Array.from({ length: np }, (_, i) => <li key={i}><span className="punto grande" style={{ background: COLOR_JUGADOR[i] }} />{NOMBRES[i]}</li>)}</ul>
+      </fieldset>
+      <fieldset>
+        <legend>Tu viajero</legend>
+        <div className="elige-viajero">{VIAJEROS.map((v, i) => (
+          <button key={v.id} className={yo === i ? 'on' : ''} aria-pressed={yo === i} onClick={() => setYo(i)}>
+            <span className="retrato" aria-hidden="true" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}viajeros/${v.id}.png)` }} />
+            <span>{v.nombre}</span>
+          </button>))}
+        </div>
       </fieldset>
       <fieldset>
         <legend>Dificultad</legend>
         <div className="dif">{dificultades.map(([d, t, s]) => <button key={d} className={dif === d ? 'on' : ''} aria-pressed={dif === d} onClick={() => setDif(d)}><b>{t}</b><small>{s}</small></button>)}</div>
       </fieldset>
       <div className="acciones">
-        <button className="gran prim" onClick={() => { activarAudio(); void nuevaPartida(np, dif); }}>Empezar</button>
+        <button className="gran prim" onClick={() => { activarAudio(); void nuevaPartida(np, dif, yo); }}>Empezar</button>
         <button className="gran sec" onClick={() => poner({ pantalla: 'inicio' })}>Atrás</button>
       </div>
     </main>
@@ -88,7 +98,7 @@ export function Resultados() {
             </li>
           ))}
         </ol>
-        <button className="gran prim" autoFocus onClick={() => void nuevaPartida(cfg.np, cfg.dificultad)}>Jugar otra</button>
+        <button className="gran prim" autoFocus onClick={() => void nuevaPartida(cfg.np, cfg.dificultad, cfg.miViajero)}>Jugar otra</button>
         <button className="gran sec" onClick={volverAlInicio}>Inicio</button>
       </div>
     </div>

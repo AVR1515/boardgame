@@ -27,7 +27,7 @@ export interface Juego {
   pantalla: Pantalla;
   pausa: boolean;
   historialAbierto: boolean;
-  config: { np: number; dificultad: Dificultad };
+  config: { np: number; dificultad: Dificultad; viajeros: number[]; miViajero: number };
   estado: Estado | null;
   /** Lo que el director ya mostró. */
   visual: { rumbo: Palo | null; rosa: number; pos: number[]; ronda: number };
@@ -41,7 +41,7 @@ export interface Juego {
 
 export const useJuego = create<Juego>(() => ({
   pantalla: 'inicio', pausa: false, historialAbierto: false,
-  config: { np: 4, dificultad: 'normal' },
+  config: { np: 4, dificultad: 'normal', viajeros: [0, 1, 2, 3, 4, 5], miViajero: 0 },
   estado: null,
   visual: { rumbo: null, rosa: 0, pos: [], ronda: 0 },
   mesa: null, rumboPopup: null, duelo: null, nube: null, historial: [], resultado: null,

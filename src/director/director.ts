@@ -1,5 +1,6 @@
 // Director: convierte la lista ordenada de eventos del motor en una fila de animaciones, cámara y sonido.
 // Nunca decide reglas: solo cuenta lo que el motor ya resolvió.
+import * as THREE from 'three';
 import type { Evento } from '../motor/index.ts';
 import { PALOS, frase } from '../motor/index.ts';
 import { colocarFicha, mundo, posicionMundo, yawHacia, type Ficha } from '../escena/mundo.ts';
@@ -146,10 +147,14 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
     }
     case 'companeros':
       ev.jugadores.forEach((j) => editarMesa(j, () => ({ companero: true })));
-      for (let a = 0; a < ev.jugadores.length - 1; a++) { f(ev.jugadores[a]).viajero.emocion('celebra', 0.9); }
-      f(ev.jugadores[ev.jugadores.length - 1]).viajero.emocion('celebra', 0.9);
-      sonidos.relevo();
-      await espera(0.8);
+      // Se miran entre sí, se saludan y un lazo de luz los une.
+      ev.jugadores.forEach((j, a) => {
+        const vecino = f(ev.jugadores[(a + 1) % ev.jugadores.length]);
+        f(j).viajero.grupo.rotation.y = yawHacia(f(j).viajero.grupo.position, vecino.viajero.grupo.position);
+        f(j).viajero.emocion('celebra', 1.3);
+      });
+      sonidos.companeros();
+      await mundo.efectos?.lazo(ev.jugadores, 1.3);
       return 0;
     case 'ronda_ganada':
       editarMesa(ev.jugador, () => ({ ganadora: true }));
@@ -242,7 +247,10 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
       ponerJuego({ mesa: null });
       mundo.camara?.seguir(g.viajero.grupo);
       await espera(0.6);
-      celebrar(g, 3);
+      mundo.camara?.enfocar(new THREE.Vector3(0, 3.6, 0), 21, 0.78);
+      await mundo.efectos?.podio(ev.ranking);
+      sonidos.fanfarria();
+      mundo.efectos?.confeti();
       await espera(2.2);
       ponerJuego({ resultado: { ganador: ev.ganador, ranking: ev.ranking, ronda: ev.ronda }, pantalla: 'resultados' });
       return 0;
@@ -296,6 +304,7 @@ export const director = {
     mundo.fichas.forEach((fi) => { fi.viajero.fijarAplaste(0); colocarFicha(fi, 0); });
     mundo.rosa?.fijar(0);
     mundo.huellas?.limpiar();
+    mundo.efectos?.limpiar();
     mundo.camara?.general();
     ajustes({ leyenda: '' });
   },

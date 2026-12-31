@@ -35,6 +35,13 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Rutas de prueba: `?prueba` (fase 2) y `?lab` (fase 1).
 - Pendiente para fases 4–5: efectos pulidos (lazo de compañeros, nube 3D, podio y confeti), reglas, ajustes, tutorial, varios jugadores en un teléfono y guardado automático.
 
+## Fase 4 (personajes, paisajes, efectos y sonido) — cómo está armado
+- Viajeros: `escena/viajeros/` — `kit.ts` (primitivas + `animar`, animador común de espera/celebra/sorpresa/triste), `coqui.ts`, `otros.ts` (tortuga, colibrí, cangrejo, cabra, zorro), `index.ts` (`VIAJEROS`: catálogo; un `.glb` se registra aquí implementando `Viajero`). El jugador escoge el suyo en «Preparar»; los rivales reciben los demás en orden. `NOMBRES` (director) se rellena con el apodo de cada viajero al empezar. Retratos de la pantalla de elegir: `public/viajeros/*.png` (generados con `?viajeros&solo=id`).
+- `?viajeros` (`ui/Galeria.tsx`): galería para revisar siluetas; `&emo=celebra|sorpresa|triste`.
+- `escena/Paisaje.tsx`: paisaje fijo por zona (Norte playa/sol, Este muelle/mar, Sur montes/nieve, Oeste jardín/flor). Decoración; no sabe de reglas.
+- `escena/Efectos.tsx` (`mundo.efectos`): `lazo` (Compañeros), `podio` + `confeti` (final). La cámara `enfocar(p, dist, polar)`.
+- Sonido: `sonidos.companeros()`, `sonidos.fanfarria()` nuevos (todo sintetizado).
+
 ## Cómo funciona el motor
 - `crearPartida({np, semilla})` y `aplicar(estado, {tipo:'responder', jugador, valor})`.
 - Decisiones pendientes en `estado.pendientes` (varias a la vez al escoger carta y en el Duelo). `valor` es un índice de mano, un palo (índice en `PALOS`) o un id de jugador; ver `Pregunta.opciones`. Huella: −1 = no cambiar.

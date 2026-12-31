@@ -22,7 +22,7 @@ export interface ControlCamara {
   general(): void;
   seguir(o: Object3D): void;
   rosa(): void;
-  enfocar(p: THREE.Vector3, distancia: number): void;
+  enfocar(p: THREE.Vector3, distancia: number, polar?: number): void;
 }
 
 export interface ControlHuellas {
@@ -33,7 +33,18 @@ export interface ControlHuellas {
   limpiar(): void;
 }
 
+export interface ControlEfectos {
+  /** Un lazo de luz une a los jugadores durante `seg` segundos (Compañeros). */
+  lazo(jugadores: number[], seg: number): Promise<void>;
+  /** Lluvia de confeti desde lo alto. */
+  confeti(): void;
+  /** Levanta el podio al centro y sube a los tres primeros (el ranking va de primero a último). */
+  podio(ranking: number[]): Promise<void>;
+  limpiar(): void;
+}
+
 export const mundo = {
+  efectos: null as ControlEfectos | null,
   huellas: null as ControlHuellas | null,
   fichas: [] as Ficha[],
   rosa: null as ControlRosa | null,

@@ -65,6 +65,11 @@ export const sonidos = {
   },
   relevo(): void { tono(300, 900, 0.25, 'triangle', 0.2); tono(900, 300, 0.25, 'triangle', 0.2, 0.28); },
   celebra(): void { [0, 2, 4, 7].forEach((n, k) => tono(nota(392, n), nota(392, n), 0.22, 'triangle', 0.25, k * 0.11)); tono(nota(392, 7) * 2, nota(392, 7) * 2, 0.5, 'triangle', 0.2, 0.46); },
+  companeros(): void { [0, 4, 7].forEach((n, k) => tono(nota(523, n), nota(523, n), 0.3, 'sine', 0.2, k * 0.07)); },
+  fanfarria(): void {
+    [0, 0, 0, 4, 2, 4, 7].forEach((n, k) => tono(nota(392, n), nota(392, n), k === 6 ? 0.7 : 0.16, 'triangle', 0.26, [0, 0.15, 0.3, 0.45, 0.65, 0.8, 0.95][k]));
+    ruido(0.5, 0.2, 0.95, 4000);
+  },
   sorpresa(): void { tono(500, 1100, 0.14, 'sine', 0.2); },
   triste(): void { tono(420, 260, 0.35, 'sine', 0.18); },
 };

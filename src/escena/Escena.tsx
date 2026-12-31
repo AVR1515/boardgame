@@ -6,6 +6,8 @@ import { Tablero } from './Tablero.tsx';
 import { Rosa, Zonas } from './Rosa.tsx';
 import { Fichas } from './Fichas.tsx';
 import { Huellas } from './Huellas.tsx';
+import { Paisaje } from './Paisaje.tsx';
+import { Efectos } from './Efectos.tsx';
 import { Camara } from './Camara.tsx';
 import { avanzar } from '../director/tiempo.ts';
 import { MENTA } from './colores.ts';
@@ -37,7 +39,7 @@ function Mar() {
   );
 }
 
-export function Escena({ np }: { np: number }) {
+export function Escena({ np, viajeros }: { np: number; viajeros?: number[] }) {
   useEffect(() => { document.body.style.background = MENTA; }, []);
   return (
     <Canvas
@@ -66,8 +68,10 @@ export function Escena({ np }: { np: number }) {
       <Tablero />
       <Rosa />
       <Zonas />
+      <Paisaje />
+      <Efectos />
       <Huellas />
-      <Fichas np={np} />
+      <Fichas np={np} viajeros={viajeros} />
       <Camara />
     </Canvas>
   );

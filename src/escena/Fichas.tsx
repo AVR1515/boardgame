@@ -2,14 +2,15 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { crearCoqui } from './viajeros/coqui.ts';
+import { VIAJEROS } from './viajeros/index.ts';
 import { COLOR_JUGADOR } from './colores.ts';
 import { texturaSombra } from './texturas.ts';
 import { colocarFicha, mundo, type Ficha } from './mundo.ts';
 import { Y_SUPERIOR } from './Tablero.tsx';
 import { anima, salida } from '../director/tiempo.ts';
 
-export function Fichas({ np }: { np: number }) {
+export function Fichas({ np, viajeros }: { np: number; viajeros?: number[] }) {
+  const llave = (viajeros ?? []).slice(0, np).join(',');
   const raiz = useRef<THREE.Group>(null);
   const polvo = useRef<THREE.Mesh[]>([]);
   const t = useRef(0);
@@ -20,8 +21,7 @@ export function Fichas({ np }: { np: number }) {
     const sombraMat = new THREE.MeshBasicMaterial({ map: texturaSombra(), transparent: true, depthWrite: false });
     const sombraGeo = new THREE.PlaneGeometry(1.5, 1.5);
     for (let i = 0; i < np; i++) {
-      // Fase 2: solo hay coquí; los demás viajeros llegan en la fase 4.
-      const viajero = crearCoqui(COLOR_JUGADOR[i]);
+      const viajero = VIAJEROS[viajeros ? viajeros[i] : 0].crear(COLOR_JUGADOR[i]);
       const sombra = new THREE.Mesh(sombraGeo, sombraMat.clone());
       sombra.rotation.x = -Math.PI / 2; sombra.renderOrder = 3;
       r.add(viajero.grupo, sombra);
@@ -56,7 +56,7 @@ export function Fichas({ np }: { np: number }) {
       mundo.fichas = []; mundo.polvo = () => {};
       sombraGeo.dispose(); sombraMat.dispose(); pg.dispose(); pm.dispose();
     };
-  }, [np]);
+  }, [np, llave]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFrame((_, dt) => {
     t.current += dt;

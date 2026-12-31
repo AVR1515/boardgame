@@ -12,7 +12,7 @@ type Modo =
   | { t: 'general' }
   | { t: 'seguir'; obj: THREE.Object3D }
   | { t: 'rosa' }
-  | { t: 'enfocar'; p: THREE.Vector3; d: number };
+  | { t: 'enfocar'; p: THREE.Vector3; d: number; polar: number };
 
 export function Camara() {
   const controles = useRef<OrbitImpl>(null);
@@ -37,7 +37,7 @@ export function Camara() {
       general() { modo.current = { t: 'general' }; },
       seguir(obj) { modo.current = { t: 'seguir', obj }; },
       rosa() { modo.current = { t: 'rosa' }; },
-      enfocar(p, d) { modo.current = { t: 'enfocar', p: p.clone(), d }; },
+      enfocar(p, d, polar = 0.95) { modo.current = { t: 'enfocar', p: p.clone(), d, polar }; },
     };
     return () => { mundo.camara = null; };
   }, []);
@@ -60,7 +60,7 @@ export function Camara() {
     let dist = 30, polar = 0.9;
     if (m.t === 'general') { des.set(0, 0.4, 0); dist = distanciaGeneral(); polar = 0.74; }
     else if (m.t === 'rosa') { des.set(0, 0.6, 0); dist = distanciaGeneral() * 0.92; polar = 0.7; }
-    else if (m.t === 'enfocar') { des.copy(m.p); dist = m.d; polar = 0.95; }
+    else if (m.t === 'enfocar') { des.copy(m.p); dist = m.d; polar = m.polar; }
     else {
       m.obj.getWorldPosition(des); des.y += 0.4; dist = 10.5; polar = 0.95; // el ángulo lo elige el jugador
     }

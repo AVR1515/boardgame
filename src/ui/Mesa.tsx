@@ -12,7 +12,7 @@ export function Mesa() {
   const rumbo = useJuego((s) => s.visual.rumbo);
   if (!mesa) return null;
   return (
-    <div className="mesa" role="group" aria-label="Cartas jugadas en la ronda">
+    <div className="mesa" role="group" aria-label="Cartas jugadas en la ronda" style={{ ['--n' as string]: mesa.length }}>
       {mesa.map((c, i) => (
         <div key={c.jugador} className={`mc ${c.ganadora ? 'gana' : ''} ${c.companero ? 'comp' : ''}`} style={{ animationDelay: `${i * 60}ms` }}>
           <div className={`volteo ${c.volteada ? 'volteada' : ''}`}>

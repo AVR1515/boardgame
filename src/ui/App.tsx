@@ -18,6 +18,7 @@ export function App() {
   const pantalla = useJuego((s) => s.pantalla);
   const pausa = useJuego((s) => s.pausa);
   const np = useJuego((s) => s.config.np);
+  const viajeros = useJuego((s) => s.config.viajeros);
   const velocidad = useAjustes((s) => s.velocidad);
   const sonido = useAjustes((s) => s.sonido);
   const ocupado = useAjustes((s) => s.ocupado);
@@ -49,7 +50,7 @@ export function App() {
         if (t && ocupado && (e.target as HTMLElement).tagName === 'CANVAS' && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 6) director.saltarAnimacion();
       }}
     >
-      <div className="escena" aria-hidden={!enJuego}><Escena np={np} /></div>
+      <div className="escena" aria-hidden={!enJuego}><Escena np={np} viajeros={viajeros} /></div>
       {pantalla === 'inicio' && <Inicio />}
       {pantalla === 'preparar' && <Preparar />}
       {enJuego && (

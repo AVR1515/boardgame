@@ -1,3 +1,5 @@
+import { NOMBRES } from '../director/director.ts';
+import { VIAJEROS } from '../escena/viajeros/index.ts';
 // Controlador de la partida: une el motor (reglas), los rivales automáticos y el director (animación).
 // El jugador humano es siempre el asiento 0. Los rivales responden con `vistaPara`, nunca ven cartas ocultas.
 import { AZAR_POR_DIFICULTAD, aplicar, crearAzar, crearPartida, decidir, vistaPara } from '../motor/index.ts';
@@ -20,14 +22,17 @@ function correrBots(estado: Estado, eventos: Evento[]): { estado: Estado; evento
   return { estado, eventos };
 }
 
-export async function nuevaPartida(np: number, dificultad: Dificultad): Promise<void> {
+export async function nuevaPartida(np: number, dificultad: Dificultad, miViajero = 0): Promise<void> {
+  // El jugador usa el viajero que escogió; los rivales reciben los demás en orden.
+  const viajeros = [miViajero, ...VIAJEROS.map((_, i) => i).filter((i) => i !== miViajero)];
+  NOMBRES.forEach((_, i) => { NOMBRES[i] = i === 0 ? 'Tú' : VIAJEROS[viajeros[i]].apodo; });
   const semilla = Math.floor(Math.random() * 2 ** 31);
   azarBots = crearAzar(semilla ^ 0x2545f491);
   probAzar = AZAR_POR_DIFICULTAD[dificultad];
   const r0 = crearPartida({ np, semilla });
   const r = correrBots(r0.estado, [...r0.eventos]);
   poner({
-    pantalla: 'juego', pausa: false, historialAbierto: false, config: { np, dificultad }, estado: r.estado,
+    pantalla: 'juego', pausa: false, historialAbierto: false, config: { np, dificultad, viajeros, miViajero }, estado: r.estado,
     visual: { rumbo: null, rosa: 0, pos: Array(np).fill(0), ronda: 0 },
     mesa: null, rumboPopup: null, duelo: null, nube: null, historial: [], resultado: null,
   });

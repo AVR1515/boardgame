@@ -166,3 +166,22 @@ legend { font:800 16px Figtree, sans-serif; margin:0 auto 8px; }
   .leyenda { font-size:13px; }
 }
 @media (prefers-reduced-motion: reduce) { .slot, .mc, .volteo, .rumbo-carta, .nube { animation-duration:.01s; transition-duration:.01s; } }
+
+.elige-viajero { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.elige-viajero button { min-height:96px; border:3px solid var(--tinta); background:#fff; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px; font-weight:800; }
+.elige-viajero button.on { background:var(--sol); box-shadow:0 0 0 3px var(--tinta); }
+.retrato { width:72px; height:72px; border-radius:12px; background-color:var(--menta); background-size:150%; background-position:50% 62%; background-repeat:no-repeat; }
+
+.resultados { place-items:end center; }
+.resultados .hoja { margin-bottom:max(8px, env(safe-area-inset-bottom)); }
+.resultados .hoja { padding:14px 16px; gap:8px; }
+.resultados .hoja h2 { font-size:22px; }
+.resultados .ranking { gap:4px; } .resultados .ranking li { padding:4px 10px; }
+.resultados .gran { min-height:46px; }
+
+.mesa { --pw:min(calc(var(--cw) * .62), calc((100vw - 16px) / var(--n, 4) - 6px)); max-width:100vw; }
+.mesa .volteo { width:var(--pw); }
+.mesa .carta.peq, .volteo .carta.peq { --w:var(--pw); }
+.mesa .mc { max-width:calc(var(--pw) + 8px); }
+.mesa .quien { font-size:clamp(9.5px, calc(var(--pw) * .2), 11.5px); padding:1px 5px; }
+.mesa .n { font-size:clamp(8.5px, calc(var(--pw) * .17), 10.5px); white-space:normal; text-align:center; line-height:1.15; padding:0 4px; }
