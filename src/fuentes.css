@@ -1,0 +1,5 @@
+/* Letras guardadas dentro de la app (SIL Open Font License 1.1): funcionan sin internet. Solo el subconjunto latino. */
+@font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url('../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Figtree'; font-style: normal; font-weight: 300 900; font-display: swap;
+  src: url('../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2'); }

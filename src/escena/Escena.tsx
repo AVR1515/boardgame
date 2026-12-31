@@ -5,6 +5,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Tablero } from './Tablero.tsx';
 import { Rosa, Zonas } from './Rosa.tsx';
 import { Fichas } from './Fichas.tsx';
+import { Huellas } from './Huellas.tsx';
 import { Camara } from './Camara.tsx';
 import { avanzar } from '../director/tiempo.ts';
 import { MENTA } from './colores.ts';
@@ -65,6 +66,7 @@ export function Escena({ np }: { np: number }) {
       <Tablero />
       <Rosa />
       <Zonas />
+      <Huellas />
       <Fichas np={np} />
       <Camara />
     </Canvas>

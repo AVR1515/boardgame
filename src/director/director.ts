@@ -4,15 +4,33 @@ import type { Evento } from '../motor/index.ts';
 import { PALOS, frase } from '../motor/index.ts';
 import { colocarFicha, mundo, posicionMundo, yawHacia, type Ficha } from '../escena/mundo.ts';
 import { Y_SUPERIOR } from '../escena/Tablero.tsx';
-import { anima, espera, mezcla, reloj, suave } from './tiempo.ts';
+import { anima, cancelarTodo, espera, mezcla, reloj, suave } from './tiempo.ts';
 import { sonidos } from './sonido.ts';
 import { useAjustes } from '../ajustes.ts';
+import { leer, poner as ponerJuego, type CartaMesa } from '../partida/almacen.ts';
 
 export const NOMBRES = ['Tú', 'Luis', 'Sofía', 'Leo', 'Marta', 'Iván'];
 const ALTO_SALTO = 0.95;
 const DUR_SALTO = 0.28;
 
-const poner = (p: { ocupado?: boolean; leyenda?: string }) => useAjustes.getState().fijar(p);
+const ajustes = (p: { ocupado?: boolean; leyenda?: string }) => useAjustes.getState().fijar(p);
+
+// ── Estado visual compartido con la interfaz ──────────────────────────────
+function fijarPos(i: number, pos: number): void {
+  const v = leer().visual;
+  const p = v.pos.slice(); p[i] = pos;
+  ponerJuego({ visual: { ...v, pos: p } });
+}
+function editarMesa(j: number, cambio: (c: CartaMesa) => Partial<CartaMesa>): void {
+  const m = leer().mesa; if (!m) return;
+  ponerJuego({ mesa: m.map((c) => (c.jugador === j ? { ...c, ...cambio(c) } : c)) });
+}
+function anotar(ev: Evento, l: string): void {
+  const h = leer().historial.map((x) => ({ ...x, lineas: x.lineas.slice() }));
+  if (ev.t === 'ronda_inicio' || !h.length) h.push({ ronda: ev.t === 'ronda_inicio' ? ev.ronda : 0, lineas: [] });
+  h[h.length - 1].lineas.push(l);
+  ponerJuego({ historial: h });
+}
 
 /** Gira hacia un ángulo por el camino más corto. */
 function yawCerca(a: number, b: number, u: number): number {
@@ -42,6 +60,7 @@ async function saltoCasilla(f: Ficha, hasta: number, opc: { primero: boolean; ul
   });
   v.grupo.position.copy(b);
   f.pos = hasta;
+  fijarPos(f.i, hasta);
   mundo.polvo(b);
   sonidos.aterriza();
   const resto = opc.ultimo ? 0 : 0.3;
@@ -74,6 +93,7 @@ async function relevo(a: Ficha, b: Ficha): Promise<void> {
   ]);
   const posA = a.pos; a.pos = b.pos; b.pos = posA;
   colocarFicha(a, a.pos); colocarFicha(b, b.pos);
+  fijarPos(a.i, a.pos); fijarPos(b.i, b.pos);
   mundo.polvo(posicionMundo(a.pos, a.i, np)); mundo.polvo(posicionMundo(b.pos, b.i, np));
   sonidos.aterriza();
   a.viajero.fijarAplaste(0); b.viajero.fijarAplaste(0);
@@ -81,39 +101,91 @@ async function relevo(a: Ficha, b: Ficha): Promise<void> {
 
 function celebrar(f: Ficha, seg = 1.5) { sonidos.celebra(); f.viajero.emocion('celebra', seg); }
 
+// ── Cola de eventos ───────────────────────────────────────────────────────
 let cola: Promise<void> = Promise.resolve();
+let enCola = 0;
+let generacion = 0;
 
 async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
   const f = (i: number) => mundo.fichas[i];
   const l = frase(ev, NOMBRES, 0);
-  if (l) poner({ leyenda: l });
+  if (l) { anotar(ev, l); if (ev.t !== 'cartas_reveladas') ajustes({ leyenda: l }); }
+  else if (ev.t === 'ronda_inicio') anotar(ev, `Ronda ${ev.ronda}`);
   switch (ev.t) {
-    case 'ronda_inicio':
+    case 'ronda_inicio': {
+      const v = leer().visual;
+      ponerJuego({ mesa: null, duelo: null, nube: null, visual: { ...v, rumbo: ev.rumbo, ronda: ev.ronda }, rumboPopup: ev.rumbo });
       mundo.camara?.general();
-      await espera(0.25);
+      await espera(0.95);
+      ponerJuego({ rumboPopup: null });
+      return 0;
+    }
+    case 'cartas_reveladas': {
+      // Las cartas vuelan a la mesa boca abajo, hay un instante de suspenso y se viran juntas.
+      ponerJuego({ mesa: ev.jugadas.map((j) => ({ jugador: j.jugador, carta: j.carta, volteada: false })) });
+      await espera(0.7);
+      await espera(0.5);
+      ponerJuego({ mesa: leer().mesa!.map((c) => ({ ...c, volteada: true })) });
+      sonidos.sorpresa();
+      await espera(0.9);
+      return 0;
+    }
+    case 'espejo':
+      editarMesa(ev.jugador, (c) => ({ carta: ev.carta, copiaDe: ev.de, volteada: true, version: (c.version ?? 0) + 1 }));
+      await espera(0.8);
+      return 0;
+    case 'en_casa':
+      editarMesa(ev.jugador, () => ({ casa: true }));
+      await espera(0.3);
+      return 0;
+    case 'clasificacion': {
+      ev.orden.forEach((o, i) => editarMesa(o.jugador, () => ({ puesto: i + 1 })));
+      ev.pasos.forEach((p, i) => editarMesa(i, () => ({ pasos: p })));
+      await espera(0.8);
+      return 0;
+    }
+    case 'companeros':
+      ev.jugadores.forEach((j) => editarMesa(j, () => ({ companero: true })));
+      for (let a = 0; a < ev.jugadores.length - 1; a++) { f(ev.jugadores[a]).viajero.emocion('celebra', 0.9); }
+      f(ev.jugadores[ev.jugadores.length - 1]).viajero.emocion('celebra', 0.9);
+      sonidos.relevo();
+      await espera(0.8);
+      return 0;
+    case 'ronda_ganada':
+      editarMesa(ev.jugador, () => ({ ganadora: true }));
       return 0;
     case 'giro_rosa': {
       mundo.camara?.rosa();
       await espera(0.4);
       await mundo.rosa?.girarA(ev.rosa);
+      ponerJuego({ visual: { ...leer().visual, rosa: ev.rosa } });
       mundo.zonas?.resplandor(ev.zona, ev.palo);
       await espera(0.6);
       return 0;
     }
     case 'rosa_cuarto': {
-      mundo.camara?.rosa();
-      await espera(0.4);
       await mundo.rosa?.girarA(ev.rosa);
+      ponerJuego({ visual: { ...leer().visual, rosa: ev.rosa } });
       // Al asentarse la rosa, cada zona se ilumina con su nuevo palo.
       for (let z = 0; z < 4; z++) mundo.zonas?.resplandor(z, PALOS[(z - ev.rosa + 8) % 4]);
-      await espera(0.7);
+      await espera(0.6);
       return 0;
     }
     case 'relevo':
       await relevo(f(ev.jugador), f(ev.con));
       return 0;
+    case 'huella_dejada':
+      await mundo.huellas?.dejar(ev.casilla, ev.carta);
+      return 0;
+    case 'huella_recogida': {
+      const fi = f(ev.jugador);
+      mundo.camara?.seguir(fi.viajero.grupo);
+      await mundo.huellas?.recoger(ev.casilla);
+      await mundo.huellas?.dejar(ev.casilla, ev.dejada);
+      return 0;
+    }
     case 'avance': {
-      // Los avances de la ronda se cuentan del que más avanza al que menos (el motor los emite por asiento).
+      // Los avances de la ronda se cuentan del que más avanza al que menos.
       if (ev.motivo === 'ronda') {
         const lote: Extract<Evento, { t: 'avance' }>[] = [];
         let j = k;
@@ -141,19 +213,43 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
       await moverFicha(fi, ev.hasta, { alto: 0.55 });
       return 0;
     }
-    case 'ronda_ganada':
+    case 'duelo': {
+      const a = f(ev.retador), b = f(ev.rival);
+      const np = mundo.fichas.length;
+      const m = posicionMundo(a.pos, a.i, np).add(posicionMundo(b.pos, b.i, np)).multiplyScalar(0.5);
+      mundo.camara?.enfocar(m, 11);
+      ponerJuego({ duelo: { retador: ev.retador, rival: ev.rival, cartaRetador: ev.cartaRetador, cartaRival: ev.cartaRival, ganador: ev.ganador, revelado: false } });
+      await espera(1.0);
+      ponerJuego({ duelo: { ...leer().duelo!, revelado: true } });
+      sonidos.sorpresa();
+      if (ev.ganador !== null) { f(ev.ganador).viajero.emocion('celebra', 1); f(ev.ganador === ev.retador ? ev.rival : ev.retador).viajero.emocion('triste', 1); }
+      await espera(1.2);
+      ponerJuego({ duelo: null });
+      mundo.camara?.general();
+      return 0;
+    }
+    case 'adivina_prediccion':
+      ponerJuego({ nube: { jugador: ev.jugador, de: ev.de, palo: ev.palo } });
+      await espera(1.3);
+      ponerJuego({ nube: null });
+      return 0;
+    case 'adivina_resultado':
+      if (ev.acierto) { f(ev.de).viajero.emocion('sorpresa', 0.9); sonidos.sorpresa(); }
+      await espera(0.5);
       return 0;
     case 'partida_terminada': {
       const g = f(ev.ganador);
+      ponerJuego({ mesa: null });
       mundo.camara?.seguir(g.viajero.grupo);
       await espera(0.6);
       celebrar(g, 3);
-      await espera(2.4);
+      await espera(2.2);
+      ponerJuego({ resultado: { ganador: ev.ganador, ranking: ev.ranking, ronda: ev.ronda }, pantalla: 'resultados' });
       return 0;
     }
     default:
-      // Sucesos sin animación propia todavía (cartas, compañeros…): se deja leer la frase un instante.
-      if (l) await espera(ev.t === 'cartas_reveladas' ? 0.8 : 0.4);
+      // Sucesos sin animación propia (mano amiga, relevo sin efecto…): se deja leer la frase un instante.
+      if (l) await espera(0.45);
       return 0;
   }
 }
@@ -161,48 +257,70 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
 export const director = {
   /** Reproduce eventos en orden; si ya hay animaciones en marcha, se forma una fila. */
   reproducir(evs: Evento[]): Promise<void> {
+    enCola++;
+    ajustes({ ocupado: true }); // en el mismo instante: la interfaz no debe mostrar la siguiente decisión todavía
+    const gen = generacion;
     cola = cola.then(async () => {
-      poner({ ocupado: true });
       try {
-        for (let k = 0; k < evs.length; k++) k += await evento(evs[k], evs, k);
+        for (let k = 0; k < evs.length && gen === generacion; k++) k += await evento(evs[k], evs, k);
       } catch (e) {
         console.error('Error en el director', e);
       } finally {
-        mundo.camara?.general();
-        reloj.saltar = false;
-        poner({ ocupado: false });
+        enCola--;
+        if (enCola <= 0) {
+          enCola = 0;
+          mundo.camara?.general();
+          reloj.saltar = false;
+          ajustes({ ocupado: false });
+        }
       }
     });
     return cola;
   },
+  /** Espera a que las fichas existan (la escena puede estar creándolas) y deja todo como al empezar. */
+  async prepararPartida(np: number): Promise<void> {
+    this.detener();
+    for (let i = 0; i < 300 && mundo.fichas.length !== np; i++) await new Promise((r) => setTimeout(r, 20));
+    this.reiniciar();
+  },
+  /** Corta lo que esté en marcha (al salir de la partida). */
+  detener(): void {
+    generacion++;
+    cancelarTodo();
+    reloj.saltar = false;
+    enCola = 0;
+    ajustes({ ocupado: false, leyenda: '' });
+  },
   /** Pone las fichas en la salida y la rosa como al empezar. */
   reiniciar(): void {
-    mundo.fichas.forEach((f) => { f.viajero.fijarAplaste(0); colocarFicha(f, 0); });
+    mundo.fichas.forEach((fi) => { fi.viajero.fijarAplaste(0); colocarFicha(fi, 0); });
     mundo.rosa?.fijar(0);
+    mundo.huellas?.limpiar();
     mundo.camara?.general();
-    poner({ leyenda: '' });
+    ajustes({ leyenda: '' });
   },
   saltarAnimacion(): void { reloj.saltar = true; },
-  /** Demo suelta, sin motor: mueve la ficha del jugador. */
+
+  // ── Pruebas sueltas de la fase 2 (ruta ?prueba) ──
   async demoSaltar(jugador: number, pasos: number): Promise<void> {
     cola = cola.then(async () => {
-      poner({ ocupado: true });
+      ajustes({ ocupado: true });
       const fi = mundo.fichas[jugador];
       await moverFicha(fi, fi.pos + pasos);
       if (pasos >= 3) celebrar(fi, 1.4);
       await espera(0.4);
-      mundo.camara?.general(); reloj.saltar = false; poner({ ocupado: false });
+      mundo.camara?.general(); reloj.saltar = false; ajustes({ ocupado: false });
     });
     return cola;
   },
   async demoRosa(rosa: number): Promise<void> {
     cola = cola.then(async () => {
-      poner({ ocupado: true });
+      ajustes({ ocupado: true });
       mundo.camara?.rosa(); await espera(0.4);
       await mundo.rosa?.girarA(rosa);
       for (let z = 0; z < 4; z++) mundo.zonas?.resplandor(z, PALOS[(z - rosa + 8) % 4]);
       await espera(0.9);
-      mundo.camara?.general(); reloj.saltar = false; poner({ ocupado: false });
+      mundo.camara?.general(); reloj.saltar = false; ajustes({ ocupado: false });
     });
     return cola;
   },

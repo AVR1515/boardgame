@@ -2,12 +2,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const raiz = document.getElementById('raiz')!;
-const lab = new URLSearchParams(location.search).has('lab');
+const q = new URLSearchParams(location.search);
 
-if (lab) {
-  void import('./lab/main.tsx');
+if (q.has('lab')) {
+  void import('./lab/main.tsx'); // laboratorio de reglas (fase 1)
+} else if (q.has('prueba')) {
+  void import('./ui/PruebaSensacion.tsx').then(({ PruebaSensacion }) => createRoot(raiz).render(<StrictMode><PruebaSensacion /></StrictMode>)); // prueba de sensación (fase 2)
 } else {
-  void import('./ui/PruebaSensacion.tsx').then(({ PruebaSensacion }) => {
-    createRoot(raiz).render(<StrictMode><PruebaSensacion /></StrictMode>);
-  });
+  void import('./ui/App.tsx').then(({ App }) => createRoot(raiz).render(<StrictMode><App /></StrictMode>));
 }

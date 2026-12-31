@@ -2,7 +2,7 @@
 // La escena registra aquí sus piezas; el director las usa. Ninguno de los dos toca reglas.
 import * as THREE from 'three';
 import type { Object3D } from 'three';
-import type { Palo } from '../motor/index.ts';
+import type { Carta, Palo } from '../motor/index.ts';
 import type { Viajero } from './viajero.ts';
 import { centroCasilla } from './geometria.ts';
 import { Y_SUPERIOR } from './Tablero.tsx';
@@ -25,7 +25,16 @@ export interface ControlCamara {
   enfocar(p: THREE.Vector3, distancia: number): void;
 }
 
+export interface ControlHuellas {
+  /** Una carta cae sobre la casilla (si había otra, se retira). */
+  dejar(casilla: number, carta: Carta): Promise<void>;
+  /** La carta se recoge de la casilla y vuela hacia la mano (hacia la cámara). */
+  recoger(casilla: number): Promise<void>;
+  limpiar(): void;
+}
+
 export const mundo = {
+  huellas: null as ControlHuellas | null,
   fichas: [] as Ficha[],
   rosa: null as ControlRosa | null,
   zonas: null as ControlZonas | null,

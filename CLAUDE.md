@@ -26,6 +26,15 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - La app arranca en la prueba 3D; el laboratorio de reglas está en `?lab`.
 - Prueba en navegador sin GPU: `chromium` con `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` (≈14 cuadros/s; las animaciones avanzan con `dt` limitado a 0.05 s, así que corren más lentas que en un teléfono real).
 
+## Fase 3 (partida completa) — cómo está armado
+- `src/partida/almacen.ts` (Zustand): pantalla, estado del motor y lo «visual» (`visual.rumbo/rosa/pos`, `mesa`, `duelo`, `nube`, `historial`). El motor puede ir una ronda por delante de lo que el director ya mostró; la interfaz lee `visual` para el HUD y el estado para la mano y las decisiones.
+- `src/partida/controlador.ts`: `nuevaPartida`, `responder` (humano = asiento 0), los rivales contestan con `vistaPara`. Tras cada acción se llama a `director.reproducir(eventos)`.
+- La interfaz solo muestra la siguiente decisión cuando el director está libre (`useAjustes.ocupado`, que se pone en el mismo instante en que se encola).
+- El director actualiza `visual` y la mesa (revelación: cartas llegan boca abajo → suspenso → se viran juntas; Espejo transforma la carta; clasificación, en casa, compañeros). Las huellas son cartas 3D (`escena/Huellas.tsx`).
+- Interfaz: `src/ui` — `App` (pantallas), `Hud`, `Mano` (tocar levanta, tocar de nuevo o el botón juega; teclas 1–4 y Enter), `Mesa` (+ duelo, nube de Adivina, carta del rumbo), `Historial`, `Pantallas` (inicio, preparar, pausa, resultados), `Simbolos`/`CartaUI`. Estilos en `ui/juego.css` (las duraciones CSS usan `--vel`).
+- Rutas de prueba: `?prueba` (fase 2) y `?lab` (fase 1).
+- Pendiente para fases 4–5: efectos pulidos (lazo de compañeros, nube 3D, podio y confeti), reglas, ajustes, tutorial, varios jugadores en un teléfono y guardado automático.
+
 ## Cómo funciona el motor
 - `crearPartida({np, semilla})` y `aplicar(estado, {tipo:'responder', jugador, valor})`.
 - Decisiones pendientes en `estado.pendientes` (varias a la vez al escoger carta y en el Duelo). `valor` es un índice de mano, un palo (índice en `PALOS`) o un id de jugador; ver `Pregunta.opciones`. Huella: −1 = no cambiar.

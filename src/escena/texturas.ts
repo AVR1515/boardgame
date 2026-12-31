@@ -1,6 +1,6 @@
 // Símbolos de los palos y de las casillas, dibujados con canvas 2D (sin archivos de imagen).
 import * as THREE from 'three';
-import type { TipoCasilla } from '../motor/index.ts';
+import type { Carta, TipoCasilla } from '../motor/index.ts';
 import { COLOR_PALO, ESPECIAL, TINTA } from './colores.ts';
 
 const T = 256;
@@ -92,4 +92,37 @@ export function texturaSombra(): THREE.CanvasTexture {
   g.addColorStop(0, 'rgba(23,35,63,0.55)'); g.addColorStop(0.6, 'rgba(23,35,63,0.25)'); g.addColorStop(1, 'rgba(23,35,63,0)');
   c.fillStyle = g; c.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; cache.set('sombra', tex); return tex;
+}
+
+/** Cara de una carta (para las huellas sobre el tablero). */
+export function texturaCarta(c: Carta): THREE.CanvasTexture {
+  const clave = 'carta-' + ('g' in c ? c.g : c.k + c.n);
+  const hit = cache.get(clave); if (hit) return hit;
+  const W = 256, H = 360;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d')!;
+  const rr = (fill: string) => { x.fillStyle = fill; x.beginPath(); x.roundRect(0, 0, W, H, 26); x.fill(); };
+  if ('g' in c) {
+    rr(TINTA);
+    x.save(); x.translate(W / 2, 170);
+    x.fillStyle = '#fff';
+    if (c.g === 'rosa') { const cols = [COLOR_PALO.sol, COLOR_PALO.mar, COLOR_PALO.monte, COLOR_PALO.flor]; cols.forEach((col, i) => { x.save(); x.rotate((i * Math.PI) / 2); x.fillStyle = col; x.beginPath(); x.moveTo(0, -78); x.lineTo(-24, -14); x.lineTo(24, -14); x.fill(); x.restore(); }); }
+    else if (c.g === 'amiga') { x.fillStyle = '#FF8A00'; x.beginPath(); x.moveTo(-36, 50); x.lineTo(-62, -40); x.lineTo(-10, 10); x.fill(); x.fillStyle = '#A98BFF'; x.beginPath(); x.moveTo(36, 50); x.lineTo(62, -40); x.lineTo(10, 10); x.fill(); }
+    else if (c.g === 'espejo') { x.fillStyle = COLOR_PALO.sol; x.beginPath(); x.roundRect(-70, -50, 50, 100, 8); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 6; x.beginPath(); x.moveTo(0, -70); x.lineTo(0, 70); x.stroke(); x.setLineDash([10, 8]); x.strokeStyle = COLOR_PALO.sol; x.strokeRect(20, -50, 50, 100); }
+    else { x.fillStyle = '#5FD39A'; x.fillRect(-70, -38, 100, 22); x.beginPath(); x.moveTo(30, -58); x.lineTo(74, -27); x.lineTo(30, 4); x.fill(); x.fillStyle = '#FF8A99'; x.fillRect(-30, 16, 100, 22); x.beginPath(); x.moveTo(-30, -4); x.lineTo(-74, 27); x.lineTo(-30, 58); x.fill(); }
+    x.restore();
+    x.fillStyle = '#fff'; x.font = '800 34px Unbounded, system-ui, sans-serif'; x.textAlign = 'center';
+    x.fillText({ rosa: 'Gira la rosa', amiga: 'Mano amiga', espejo: 'Espejo', relevo: 'Relevo' }[c.g], W / 2, 314);
+  } else {
+    rr(COLOR_PALO[c.k]);
+    x.save(); x.translate(W / 2 + 20, 222);
+    if (c.k === 'sol') dibujarSol(x, COLOR_PALO.sol, TINTA, 0.95); else if (c.k === 'mar') dibujarMar(x, '#fff', 0.95);
+    else if (c.k === 'monte') dibujarMonte(x, TINTA, 0.95); else dibujarFlor(x, COLOR_PALO.flor, 0.95);
+    x.restore();
+    x.font = '800 104px Unbounded, system-ui, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.fillStyle = TINTA; x.fillText(String(c.n), 26, 112);
+    if (c.n === 6 || c.n === 9) { const w = x.measureText(String(c.n)).width; x.fillRect(26, 126, w, 8); }
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  cache.set(clave, tex); return tex;
 }

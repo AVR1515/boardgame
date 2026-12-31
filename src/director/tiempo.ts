@@ -4,7 +4,7 @@
 type Tarea = { t: number; dur: number; fn: (u: number) => void; fin: () => void };
 
 let tareas: Tarea[] = [];
-export const reloj = { velocidad: 1, saltar: false, reducirMovimiento: false, /** segundos de animación acumulados a velocidad 1 (para medir) */ acumulado: 0 };
+export const reloj = { velocidad: 1, saltar: false, reducirMovimiento: false, pausado: false, /** segundos de animación acumulados a velocidad 1 (para medir) */ acumulado: 0 };
 
 if (typeof matchMedia !== 'undefined') {
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,10 +12,11 @@ if (typeof matchMedia !== 'undefined') {
   mq.addEventListener?.('change', (e) => { reloj.reducirMovimiento = e.matches; });
 }
 
-const factor = () => (reloj.saltar ? 12 : reloj.velocidad);
+const factor = () => (reloj.pausado ? 0 : reloj.saltar ? 12 : reloj.velocidad);
 
 export function avanzar(dt: number): void {
   const d = Math.min(dt, 0.05) * factor();
+  if (d === 0) return;
   reloj.acumulado += d;
   if (!tareas.length) return;
   const actuales = tareas;

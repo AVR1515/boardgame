@@ -5,3 +5,6 @@ Fases 1–2 (motor, laboratorio y prueba de sensación): no usan recursos extern
 Dependencias (licencia MIT): React, Vite, Vitest, Three.js, React Three Fiber, drei, Zustand. TypeScript: Apache-2.0.
 
 Las letras Unbounded y Figtree (SIL Open Font License) se añadirán en la fase 4 y se anotarán aquí.
+
+## Fase 3
+- **Unbounded** (títulos y números) y **Figtree** (texto): SIL Open Font License 1.1, uso comercial permitido. Se instalan con `@fontsource-variable/unbounded` y `@fontsource-variable/figtree` y se guarda solo el subconjunto latino dentro de la app (`src/fuentes.css`), para que funcionen sin internet.

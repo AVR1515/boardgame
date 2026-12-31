@@ -64,7 +64,7 @@ export function Camara() {
     else {
       m.obj.getWorldPosition(des); des.y += 0.4; dist = 10.5; polar = 0.95; // el ángulo lo elige el jugador
     }
-    const vel = reloj.saltar ? 12 : reloj.velocidad;
+    const vel = reloj.saltar ? 12 : Math.max(reloj.velocidad, 0.0001);
     const k = reloj.reducirMovimiento ? 1 : 1 - Math.exp(-dt * 2.6 * vel);
     v.copy(camera.position).sub(c.target);
     s.setFromVector3(v);

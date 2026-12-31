@@ -1,0 +1,68 @@
+import { useEffect, useRef } from 'react';
+import { Escena } from '../escena/Escena.tsx';
+import { useJuego } from '../partida/almacen.ts';
+import { useAjustes } from '../ajustes.ts';
+import { director } from '../director/director.ts';
+import { activarAudio, ajustesSonido } from '../director/sonido.ts';
+import { reloj } from '../director/tiempo.ts';
+import { Inicio, Pausa, Preparar, Resultados } from './Pantallas.tsx';
+import { Hud } from './Hud.tsx';
+import { Mano } from './Mano.tsx';
+import { Mesa, Superposiciones } from './Mesa.tsx';
+import { Historial } from './Historial.tsx';
+import { mundo } from '../escena/mundo.ts';
+import '../fuentes.css';
+import './juego.css';
+
+export function App() {
+  const pantalla = useJuego((s) => s.pantalla);
+  const pausa = useJuego((s) => s.pausa);
+  const np = useJuego((s) => s.config.np);
+  const velocidad = useAjustes((s) => s.velocidad);
+  const sonido = useAjustes((s) => s.sonido);
+  const ocupado = useAjustes((s) => s.ocupado);
+  const toque = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => { reloj.velocidad = velocidad === 'rapida' ? 2.2 : 1; document.documentElement.style.setProperty('--vel', String(reloj.velocidad)); }, [velocidad]);
+  useEffect(() => { ajustesSonido.activo = sonido; }, [sonido]);
+  useEffect(() => {
+    const f = () => activarAudio();
+    window.addEventListener('pointerdown', f, { once: true });
+    window.addEventListener('keydown', f, { once: true });
+    return () => { window.removeEventListener('pointerdown', f); window.removeEventListener('keydown', f); };
+  }, []);
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && useJuego.getState().pantalla === 'juego') { reloj.pausado = !useJuego.getState().pausa; useJuego.setState({ pausa: !useJuego.getState().pausa }); } };
+    window.addEventListener('keydown', f);
+    return () => window.removeEventListener('keydown', f);
+  }, []);
+  useEffect(() => { (window as unknown as Record<string, unknown>).__rumbo = { director, mundo, reloj, useJuego }; }, []);
+
+  const enJuego = pantalla === 'juego' || pantalla === 'resultados';
+  return (
+    <div
+      className="app"
+      onPointerDown={(e) => { toque.current = { x: e.clientX, y: e.clientY }; }}
+      onPointerUp={(e) => {
+        // Tocar la escena (sin arrastrar) salta la animación en curso.
+        const t = toque.current; toque.current = null;
+        if (t && ocupado && (e.target as HTMLElement).tagName === 'CANVAS' && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 6) director.saltarAnimacion();
+      }}
+    >
+      <div className="escena" aria-hidden={!enJuego}><Escena np={np} /></div>
+      {pantalla === 'inicio' && <Inicio />}
+      {pantalla === 'preparar' && <Preparar />}
+      {enJuego && (
+        <>
+          <Hud />
+          <Superposiciones />
+          <div className="abajo"><Mesa /><Mano /></div>
+          {ocupado && pantalla === 'juego' && <button className="saltar" onClick={() => director.saltarAnimacion()} aria-label="Saltar la animación">Saltar ⏭</button>}
+          <Historial />
+        </>
+      )}
+      {pausa && <Pausa />}
+      {pantalla === 'resultados' && <Resultados />}
+    </div>
+  );
+}
