@@ -110,7 +110,7 @@ let generacion = 0;
 async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
   const f = (i: number) => mundo.fichas[i];
   const l = frase(ev, NOMBRES, leer().config.humanos === 1 ? 0 : null);
-  if (l) { anotar(ev, l); if (ev.t !== 'cartas_reveladas') ajustes({ leyenda: l }); }
+  if (l) { anotar(ev, l); ajustes({ leyenda: l }); }
   else if (ev.t === 'ronda_inicio') anotar(ev, `Ronda ${ev.ronda}`);
   switch (ev.t) {
     case 'ronda_inicio': {
@@ -121,30 +121,34 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
       ponerJuego({ rumboPopup: null });
       return 0;
     }
-    case 'cartas_reveladas': {
-      // Las cartas vuelan a la mesa boca abajo, hay un instante de suspenso y se viran juntas.
-      ponerJuego({ mesa: ev.jugadas.map((j) => ({ jugador: j.jugador, carta: j.carta, volteada: false })) });
-      await espera(0.7);
-      await espera(0.5);
-      ponerJuego({ mesa: leer().mesa!.map((c) => ({ ...c, volteada: true })) });
-      sonidos.sorpresa();
-      await espera(0.9);
+    case 'turno': {
+      const v = leer().visual;
+      ponerJuego({ mesa: null, visual: { ...v, turno: ev.jugador } });
+      mundo.camara?.seguir(f(ev.jugador).viajero.grupo);
+      await espera(0.35);
       return 0;
     }
+    case 'carta_jugada': {
+      // La carta se juega boca arriba sobre la mesa: todos la ven.
+      ponerJuego({ mesa: [{ jugador: ev.jugador, carta: ev.carta, volteada: false }] });
+      await espera(0.25);
+      ponerJuego({ mesa: [{ jugador: ev.jugador, carta: ev.carta, volteada: true }] });
+      sonidos.sorpresa();
+      await espera(0.7);
+      return 0;
+    }
+    case 'valor_carta':
+      editarMesa(ev.jugador, () => ({ pasos: ev.pasos, casa: ev.casa, manda: ev.manda }));
+      await espera(ev.casa || ev.manda ? 0.9 : 0.55);
+      return 0;
+    case 'descanso':
+      sonidos.relevo();
+      await espera(0.7);
+      return 0;
     case 'espejo':
       editarMesa(ev.jugador, (c) => ({ carta: ev.carta, copiaDe: ev.de, volteada: true, version: (c.version ?? 0) + 1 }));
       await espera(0.8);
       return 0;
-    case 'en_casa':
-      editarMesa(ev.jugador, () => ({ casa: true }));
-      await espera(0.3);
-      return 0;
-    case 'clasificacion': {
-      ev.orden.forEach((o, i) => editarMesa(o.jugador, () => ({ puesto: i + 1 })));
-      ev.pasos.forEach((p, i) => editarMesa(i, () => ({ pasos: p })));
-      await espera(0.8);
-      return 0;
-    }
     case 'companeros':
       ev.jugadores.forEach((j) => editarMesa(j, () => ({ companero: true })));
       // Se miran entre sí, se saludan y un lazo de luz los une.
@@ -156,8 +160,9 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
       sonidos.companeros();
       await mundo.efectos?.lazo(ev.jugadores, 1.3);
       return 0;
-    case 'ronda_ganada':
-      editarMesa(ev.jugador, () => ({ ganadora: true }));
+    case 'ultima_ronda':
+      celebrar(f(ev.jugador), 1.6);
+      await espera(0.9);
       return 0;
     case 'giro_rosa': {
       mundo.camara?.rosa();
@@ -190,23 +195,9 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
       return 0;
     }
     case 'avance': {
-      // Los avances de la ronda se cuentan del que más avanza al que menos.
-      if (ev.motivo === 'ronda') {
-        const lote: Extract<Evento, { t: 'avance' }>[] = [];
-        let j = k;
-        while (j < evs.length && evs[j].t === 'avance' && (evs[j] as typeof ev).motivo === 'ronda') lote.push(evs[j++] as typeof ev);
-        lote.sort((x, y) => y.hasta - y.desde - (x.hasta - x.desde));
-        for (const a of lote) {
-          const ficha = f(a.jugador);
-          await moverFicha(ficha, a.hasta, { alto: a.hasta - a.desde >= 4 ? 1.15 : ALTO_SALTO });
-          if (a === lote[0] && a.hasta - a.desde >= 3) { celebrar(ficha, 1.1); await espera(0.3); }
-        }
-        mundo.camara?.general();
-        await espera(0.2);
-        return lote.length - 1;
-      }
-      await moverFicha(f(ev.jugador), ev.hasta);
-      if (ev.motivo === 'atajo' || ev.motivo === 'duelo' || ev.motivo === 'adivina') celebrar(f(ev.jugador), 1.0);
+      await moverFicha(f(ev.jugador), ev.hasta, { alto: ev.hasta - ev.desde >= 6 ? 1.15 : ALTO_SALTO });
+      if (ev.motivo === 'atajo' || ev.motivo === 'duelo' || ev.motivo === 'adivina' || ev.hasta - ev.desde >= 8) celebrar(f(ev.jugador), 1.0);
+      if (ev.motivo === 'carta') mundo.camara?.general();
       await espera(0.15);
       return 0;
     }
@@ -223,7 +214,7 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
       const np = mundo.fichas.length;
       const m = posicionMundo(a.pos, a.i, np).add(posicionMundo(b.pos, b.i, np)).multiplyScalar(0.5);
       mundo.camara?.enfocar(m, 11);
-      ponerJuego({ duelo: { retador: ev.retador, rival: ev.rival, cartaRetador: ev.cartaRetador, cartaRival: ev.cartaRival, ganador: ev.ganador, revelado: false } });
+      ponerJuego({ mesa: null, duelo: { retador: ev.retador, rival: ev.rival, cartaRetador: ev.cartaRetador, cartaRival: ev.cartaRival, ganador: ev.ganador, revelado: false } });
       await espera(1.0);
       ponerJuego({ duelo: { ...leer().duelo!, revelado: true } });
       sonidos.sorpresa();

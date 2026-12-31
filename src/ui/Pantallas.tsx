@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Dificultad } from '../motor/index.ts';
+import { META } from '../motor/index.ts';
 import { COLOR_JUGADOR } from '../escena/colores.ts';
 import { NOMBRES } from '../director/director.ts';
 import { hayGuardado, poner, useJuego } from '../partida/almacen.ts';
@@ -152,7 +153,7 @@ export function Resultados() {
       <div className="hoja">
         <div className="res-izq">
         <h2>{r.ganador === 0 && cfg.humanos === 1 ? '¡Ganaste!' : `Gana ${NOMBRES[r.ganador]}`}</h2>
-        <p className="nota">en {r.ronda} rondas</p>
+        <p className="nota">en {r.ronda} {r.ronda === 1 ? "ronda" : "rondas"}</p>
         <button className="gran prim" autoFocus onClick={() => void nuevaPartida(cfg.np, cfg.dificultad, cfg.miViajero, { humanos: cfg.humanos, tutorial: cfg.tutorial })}>Jugar otra</button>
         <button className="gran sec" onClick={volverAlInicio}>Inicio</button>
         </div>
@@ -162,7 +163,7 @@ export function Resultados() {
               <span className="pos">{i + 1}.º</span>
               <span className="punto" style={{ background: COLOR_JUGADOR[j] }} />
               <b>{NOMBRES[j]}</b>
-              <small>{estado ? `${Math.min(estado.pos[j], 64)} de 64 pasos` : ''}</small>
+              <small>{estado ? `${Math.min(estado.pos[j], META)} de ${META} pasos` : ''}</small>
             </li>
           ))}
         </ol>

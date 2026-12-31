@@ -1,4 +1,4 @@
-// La mesa: las cartas jugadas llegan boca abajo, se viran juntas y se explica cada resultado con una frase corta.
+// La mesa: la carta que se juega en el turno, con lo que avanza. 
 // También el duelo, la nube de Adivina y la carta del rumbo.
 import { NOMBRE_PALO } from '../motor/index.ts';
 import { COLOR_JUGADOR } from '../escena/colores.ts';
@@ -12,7 +12,7 @@ export function Mesa() {
   const rumbo = useJuego((s) => s.visual.rumbo);
   if (!mesa) return null;
   return (
-    <div className="mesa" role="region" aria-label="Cartas jugadas en la ronda" style={{ ['--n' as string]: mesa.length }}>
+    <div className="mesa" role="region" aria-label="Carta jugada en este turno" style={{ ['--n' as string]: mesa.length }}>
       {mesa.map((c, i) => (
         <div key={c.jugador} className={`mc ${c.ganadora ? 'gana' : ''} ${c.companero ? 'comp' : ''}`} style={{ animationDelay: `${i * 60}ms` }}>
           <div className={`volteo ${c.volteada ? 'volteada' : ''}`}>
@@ -23,9 +23,9 @@ export function Mesa() {
           </div>
           <div className="quien"><span className="punto" style={{ background: COLOR_JUGADOR[c.jugador] }} />{NOMBRES[c.jugador]}</div>
           <div className="notas" aria-label={c.volteada ? `${NOMBRES[c.jugador]}: ${nombreCartaCompleto(c.carta)}` : undefined}>
-            {c.puesto !== undefined && <span className={`n puesto p${c.puesto}`}>{c.puesto}.º</span>}
             {c.pasos !== undefined && c.volteada && <span className="n pasos">+{c.pasos}</span>}
             {c.casa && <span className="n casa-n">en casa +3</span>}
+            {c.manda && <span className="n manda-n">manda +2</span>}
             {c.copiaDe !== undefined && <span className="n esp">copia a {NOMBRES[c.copiaDe]}</span>}
             {c.companero && <span className="n comp-n">compañeros</span>}
           </div>
@@ -60,7 +60,7 @@ export function Superposiciones() {
       )}
       {nube && (
         <div className="nube" role="status">
-          <span className="nube-t">{solo && nube.jugador === 0 ? 'Crees' : `${NOMBRES[nube.jugador]} cree`} que {solo && nube.de === 0 ? 'jugarás' : `${NOMBRES[nube.de]} jugará`}</span>
+          <span className="nube-t">{solo && nube.jugador === 0 ? 'Crees' : `${NOMBRES[nube.jugador]} cree`} que {solo && nube.de === 0 ? 'tienes' : `${NOMBRES[nube.de]} tiene`} cartas de</span>
           <SimboloPalo palo={nube.palo} className="nube-s" caja />
         </div>
       )}

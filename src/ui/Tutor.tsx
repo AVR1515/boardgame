@@ -3,33 +3,33 @@ import type { Estado } from '../motor/index.ts';
 import { poner, useJuego } from '../partida/almacen.ts';
 import { useAjustes } from '../ajustes.ts';
 
-interface Leccion { titulo: string; texto: string; cuando: (c: { e: Estado; ronda: number; revelada: boolean; decidiendo: boolean }) => boolean; boton?: string }
+interface Leccion { titulo: string; texto: string; cuando: (c: { e: Estado; ronda: number; decidiendo: boolean }) => boolean; boton?: string }
 
 const LECCIONES: Leccion[] = [
   {
-    titulo: '1 · Tu primera carta',
-    texto: 'Cada ronda sale un palo que manda: sus cartas le ganan a las demás y llevan la marca «Manda». Toca una carta para levantarla y tócala otra vez para jugarla.',
+    titulo: '1 · Tu turno',
+    texto: 'Cada uno juega una carta por turno y su ficha avanza tantas casillas como diga la carta. Toca una carta para levantarla (abajo verás cuánto avanza) y tócala otra vez para jugarla.',
     cuando: (c) => c.decidiendo && c.ronda >= 1,
   },
   {
-    titulo: '2 · Quién avanza',
-    texto: 'Las cartas se revelan juntas. La más fuerte avanza 5 pasos, la segunda 3 y las demás 1. Mira cómo salta cada viajero casilla por casilla.',
-    cuando: (c) => c.revelada || c.ronda >= 2,
-  },
-  {
-    titulo: '3 · Tu zona',
-    texto: 'La isla tiene cuatro zonas y cada una tiene un palo (arriba ves la tuya). Si juegas una carta de ese palo estando en tu zona, vale 3 más: busca la marca «+3».',
+    titulo: '2 · Tu zona y el rumbo',
+    texto: 'La isla tiene cuatro zonas y cada una tiene un palo (arriba ves la tuya). Una carta de ese palo avanza 3 más («en casa»); una del palo que manda avanza 2 más. ¡Guarda las buenas para el momento justo!',
     cuando: (c) => c.decidiendo && c.ronda >= 2,
   },
   {
-    titulo: '4 · Cartas de giro',
-    texto: 'Las cartas de giro no tienen número, pero hacen algo especial: girar la rosa, Mano amiga, Espejo o Relevo. Y si dos jugadores sacan el mismo número, son compañeros y avanzan 2 más.',
+    titulo: '3 · Descansar',
+    texto: 'Si tu mano es floja, puedes descansar: cambias las cuatro cartas por otras y avanzas 1. Cuesta tu turno, así que úsalo con cabeza.',
     cuando: (c) => c.decidiendo && c.ronda >= 3,
+  },
+  {
+    titulo: '4 · Cartas de giro y compañeros',
+    texto: 'Las cartas de giro no tienen número, pero hacen algo especial: girar la rosa, Mano amiga, Espejo o Relevo. Y si juegas el mismo número que el jugador anterior, los dos avanzan 2 más.',
+    cuando: (c) => c.decidiendo && c.ronda >= 4,
   },
   {
     titulo: '¡Ya sabes jugar!',
     texto: 'Las casillas especiales (Atajo, Duelo y Adivina) y las huellas las irás descubriendo. En «Pausa → Reglas» tienes todo resumido. ¡A ganar la carrera!',
-    cuando: (c) => c.decidiendo && c.ronda >= 4,
+    cuando: (c) => c.decidiendo && c.ronda >= 5,
     boton: 'Seguir jugando',
   },
 ];
@@ -37,13 +37,12 @@ const LECCIONES: Leccion[] = [
 export function Tutor() {
   const paso = useJuego((s) => s.tutorial);
   const estado = useJuego((s) => s.estado);
-  const mesa = useJuego((s) => s.mesa);
   const ocupado = useAjustes((s) => s.ocupado);
   if (paso === null || !estado || estado.gana !== null) return null;
   const l = LECCIONES[paso];
   if (!l) return null;
   const q = estado.pendientes.find((p) => p.jugador === 0);
-  const ctx = { e: estado, ronda: estado.ronda, revelada: !!mesa?.some((c) => c.puesto !== undefined), decidiendo: !ocupado && q?.tipo === 'carta' };
+  const ctx = { e: estado, ronda: estado.ronda, decidiendo: !ocupado && q?.tipo === 'carta' };
   if (!l.cuando(ctx)) return null;
   const ultima = paso === LECCIONES.length - 1;
   return (

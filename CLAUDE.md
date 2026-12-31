@@ -3,7 +3,7 @@
 Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el diseño visual aprobado y las reglas de referencia, en `referencia/`.
 
 ## Reglas del proyecto
-- **`referencia/motor.js` es la fuente de verdad de las reglas.** No cambiar reglas sin preguntar; si algo no funciona, proponerlo.
+- **Reglas vigentes: «Rumbo por turnos» (v0.10.0, aprobado por el usuario), en `src/motor`.** `referencia/motor.js` y `src/motor-clasico` son las reglas ORIGINALES (todos a la vez); quedan como respaldo y para `?lab`. No cambiar reglas sin preguntar; si algo no funciona, proponerlo.
 - Trabajo por fases (sección 12 del PROMPT). **Al terminar cada fase: dejar algo abrible, mostrar capturas y esperar aprobación.** No pasar a la siguiente sin ella.
 - Mirar capturas en un navegador real (teléfono y computadora) antes de decir que algo está listo.
 - Tono alegre; sin violencia, apuestas ni compras. No copiar la identidad de otros juegos.
@@ -41,7 +41,12 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - `escena/Efectos.tsx` (`mundo.efectos`): `lazo` (Compañeros), `podio` + `confeti` (final). La cámara `enfocar(p, dist, polar)`.
 - Sonido: `sonidos.companeros()`, `sonidos.fanfarria()` nuevos (todo sintetizado).
 
-## Cómo funciona el motor
+## Rumbo por turnos (v0.10.0) — motor actual (`src/motor`)
+- Cada ronda: se vira un rumbo; cada jugador juega **un turno** (el que empieza rota). En su turno juega UNA carta (`carta_jugada`, pública) o `DESCANSAR` (=10; cambia la mano y avanza 1). Número: avanza `n` (+3 si es el palo de su zona, +2 si es el palo del rumbo; `desglose`). Giros: avanzan 1 además de su efecto (rosa, amiga, relevo, espejo = repite `estado.ultima`). Compañeros: mismo número que la última carta con número de otro → los dos +2. Huella: carta «en casa» queda en la casilla de salida del movimiento; caer sobre una permite cambiarla. Casillas: palo del rumbo +1, atajo +3, duelo (cada uno una carta; mayor +3), adivina (¿tiene ese palo en la mano? → +2 / el otro −2). Al terminar la ronda la rosa gira un cuarto. META = 96 (tres vueltas); quien llega cierra la ronda y gana el que llegó más lejos.
+- Estado `version: 2`; `ctx = {orden, t, sub, resp, carta, …}`; preguntas: carta, rosa, amiga, rival, palo, duelo (simultáneo), cambio. `npm run simular` (motor actual) y `npm run simular:clasico`.
+- Director: eventos `turno`, `carta_jugada`, `valor_carta`, `descanso` (nuevos); `visual.turno` marca de quién es el turno.
+
+## Cómo funcionaba el motor clásico (`src/motor-clasico`)
 - `crearPartida({np, semilla})` y `aplicar(estado, {tipo:'responder', jugador, valor})`.
 - Decisiones pendientes en `estado.pendientes` (varias a la vez al escoger carta y en el Duelo). `valor` es un índice de mano, un palo (índice en `PALOS`) o un id de jugador; ver `Pregunta.opciones`. Huella: −1 = no cambiar.
 - Etapas: inicio_ronda → cartas → giros → espejos → resolver → casillas → fin_ronda.

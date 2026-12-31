@@ -67,7 +67,7 @@ export function frase(ev: Evento, nombres: string[], yo: number | null = 0): str
     case 'rosa_cuarto':
       return 'La rosa gira un cuarto.';
     case 'partida_terminada':
-      return ev.ganador === yo ? `¡Ganaste en ${ev.ronda} rondas!` : `Gana ${nombres[ev.ganador]} en ${ev.ronda} rondas.`;
+      return ev.ganador === yo ? `¡Ganaste en ${ev.ronda} ${ev.ronda === 1 ? 'ronda' : 'rondas'}!` : `Gana ${nombres[ev.ganador]} en ${ev.ronda} ${ev.ronda === 1 ? 'ronda' : 'rondas'}.`;
     default:
       return null;
   }

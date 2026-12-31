@@ -41,10 +41,10 @@ export function Hud() {
         {Array.from({ length: np }, (_, i) => {
           const p = visual.pos[i] ?? 0;
           return (
-            <li key={i} className={humanos === 1 && i === 0 ? 'yo' : ''}>
+            <li key={i} className={`${humanos === 1 && i === 0 ? 'yo' : ''} ${visual.turno === i ? 'turno' : ''}`} aria-current={visual.turno === i ? 'true' : undefined}>
               <span className="punto" style={{ background: COLOR_JUGADOR[i] }} aria-hidden="true" />
               <span className="jn">{NOMBRES[i]}</span>
-              <span className="jv">{p >= META ? '¡Meta!' : `V${p >= N ? 2 : 1} · faltan ${META - p}`}</span>
+              <span className="jv">{p >= META ? '¡Meta!' : `V${Math.min(3, Math.floor(p / N) + 1)} · faltan ${META - p}`}</span>
               <span className="barrita" aria-hidden="true"><i style={{ width: `${Math.min(100, (100 * p) / META)}%` }} /></span>
             </li>
           );

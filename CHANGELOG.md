@@ -6,7 +6,17 @@ Formato `vMAYOR.MENOR.PARCHE`. La versión actual se ve en la app (pantalla de i
 - **MENOR** (v0.8.0, v0.9.0…): funciones o mejoras visibles nuevas, o un cambio de reglas aprobado.
 - **PARCHE** (v0.7.1, v0.7.2…): correcciones y ajustes pequeños.
 
-## v0.9.0 — Ficha propia: la baliza (versión actual)
+## v0.10.0 — Rumbo por turnos (versión actual)
+- **Cambio de reglas aprobado:** ahora cada jugador tiene **un turno**. En tu turno juegas una carta y tu ficha avanza tantas casillas como su número; tú decides cuándo usar cada carta.
+- Bonos: carta del palo de tu zona **+3** («en casa»), del palo del rumbo **+2**. Casillas, atajos, Duelo (por turnos) y Adivina (¿tiene ese palo en la mano?) se mantienen.
+- **Descansar:** cambias toda tu mano y avanzas 1.
+- Cartas de giro como acción del turno (avanzan 1 además de su efecto): Gira la rosa, Mano amiga, Relevo y Espejo (repite la última carta con número jugada).
+- Compañeros: mismo número que el jugador anterior → los dos avanzan 2 más. Huellas: tu carta «en casa» queda en la casilla de donde saliste; quien caiga ahí puede cambiarla.
+- La rosa gira un cuarto al terminar cada ronda (todos jugaron una vez). Meta: **96 pasos** (tres vueltas); ≈10 rondas por partida. Quien llega primero cierra la ronda y gana el que llegó más lejos.
+- Simulación (1,000 partidas): jugar siempre la carta más alta pierde contra un rival astuto (22 % frente a 78 % en 2 jugadores); asientos parejos; jugar al azar casi nunca gana.
+- Interfaz: indicador de turno, cada carta de la mano muestra cuánto avanza, botón Descansar, reglas y tutorial reescritos. El motor anterior (todos a la vez) queda en `src/motor-clasico` (y `?lab`).
+
+## v0.9.0 — Ficha propia: la baliza
 - El peón clásico se cambió por la **baliza**: plinto hexagonal, columna facetada, aro de latón y una gema que gira sobre la punta. Solo cambia el color; es fácil de fabricar y no se parece a ninguna ficha conocida.
 
 ## v0.8.1 — Decisiones en teléfono horizontal
