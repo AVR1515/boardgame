@@ -10,7 +10,7 @@ Las letras Unbounded y Figtree (SIL Open Font License) se añadirán en la fase 
 - **Unbounded** (títulos y números) y **Figtree** (texto): SIL Open Font License 1.1, uso comercial permitido. Se instalan con `@fontsource-variable/unbounded` y `@fontsource-variable/figtree` y se guarda solo el subconjunto latino dentro de la app (`src/fuentes.css`), para que funcionen sin internet.
 
 ## Fase 4
-- Los seis peones (el mismo modelo en seis colores, torneado con código), los paisajes, el podio y el confeti son geometría propia hecha con código (sin modelos ni texturas externas).
+- Las seis balizas (el mismo modelo en seis colores, hecho con código), los paisajes, el podio y el confeti son geometría propia hecha con código (sin modelos ni texturas externas).
 - Sonidos: sintetizados con Web Audio, sin archivos.
 
 ## Fase 6

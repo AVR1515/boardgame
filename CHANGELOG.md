@@ -6,7 +6,10 @@ Formato `vMAYOR.MENOR.PARCHE`. La versión actual se ve en la app (pantalla de i
 - **MENOR** (v0.8.0, v0.9.0…): funciones o mejoras visibles nuevas, o un cambio de reglas aprobado.
 - **PARCHE** (v0.7.1, v0.7.2…): correcciones y ajustes pequeños.
 
-## v0.8.1 — Decisiones en teléfono horizontal (versión actual)
+## v0.9.0 — Ficha propia: la baliza (versión actual)
+- El peón clásico se cambió por la **baliza**: plinto hexagonal, columna facetada, aro de latón y una gema que gira sobre la punta. Solo cambia el color; es fácil de fabricar y no se parece a ninguna ficha conocida.
+
+## v0.8.1 — Decisiones en teléfono horizontal
 - Rival, palo, Espejo y cambio de huella aparecen flotando sobre el tablero, para que la mano siga completa en la columna.
 
 ## v0.8.0 — Solo horizontal, sin desplazarse

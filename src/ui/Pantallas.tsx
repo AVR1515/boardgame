@@ -171,15 +171,18 @@ export function Resultados() {
   );
 }
 
-/** Dibujo del peón para escoger color. */
+/** Dibujo de la baliza para escoger color. */
 function PeonSvg({ color }: { color: string }) {
+  const t = '#1F2330';
   return (
     <svg className="retrato" viewBox="0 0 60 72" aria-hidden="true">
-      <ellipse cx="30" cy="64" rx="22" ry="5" fill="rgba(0,0,0,.18)" />
-      <path d="M8 62 Q8 56 20 52 Q25 34 25 28 L35 28 Q35 34 40 52 Q52 56 52 62 Q52 66 30 66 Q8 66 8 62Z" fill={color} stroke="#1F2330" strokeWidth="2.4" strokeLinejoin="round" />
-      <ellipse cx="30" cy="29" rx="9" ry="2.6" fill="#C9A24A" stroke="#1F2330" strokeWidth="1.6" />
-      <circle cx="30" cy="16" r="12" fill={color} stroke="#1F2330" strokeWidth="2.4" />
-      <ellipse cx="26" cy="11.5" rx="4" ry="3" fill="rgba(255,255,255,.5)" />
+      <ellipse cx="30" cy="66" rx="24" ry="4.5" fill="rgba(0,0,0,.18)" />
+      <path d="M7 60 L13 54 H47 L53 60 L47 66 H13Z" fill={color} stroke={t} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M13 54 L21 24 H39 L47 54Z" fill={color} stroke={t} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M30 24 V54" stroke="rgba(0,0,0,.22)" strokeWidth="1.6" /><path d="M21 24 L13 54 H30 V24Z" fill="rgba(255,255,255,.16)" />
+      <path d="M18 38 H42" stroke="#C9A24A" strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M30 4 L40 14 L30 24 L20 14Z" fill={color} stroke={t} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M30 4 L20 14 L30 24Z" fill="rgba(255,255,255,.35)" /><path d="M30 4 L40 14 L30 24Z" fill="rgba(0,0,0,.12)" />
     </svg>
   );
 }
