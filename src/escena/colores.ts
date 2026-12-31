@@ -7,7 +7,9 @@ export const CENTRO = '#F1E7CF';
 export const ESPECIAL = '#3A4666';
 export const COLOR_CASILLA = (t: TipoCasilla): string => (t === 'salida' ? '#F4ECD8' : t === 'atajo' || t === 'duelo' || t === 'adivina' ? ESPECIAL : COLOR_PALO[t]);
 /** Colores de los jugadores, como figuras pintadas a mano: violeta, marfil, naranja, azul noche, rosa antiguo y turquesa. */
-export const COLOR_JUGADOR = ['#6B4A9E', '#E8DFC8', '#D9782A', '#2B3A66', '#C9577F', '#2A8E96'];
+export const COLOR_FICHA = ['#6B4A9E', '#E8DFC8', '#D9782A', '#2B3A66', '#C9577F', '#2A8E96'];
+/** Color de cada asiento: se rellena al empezar la partida según la ficha que escogió cada jugador. */
+export const COLOR_JUGADOR: string[] = [...COLOR_FICHA];
 /** Tintas y materiales físicos. */
 export const PAPEL = '#F1E7CF';
 export const CARTON = '#C9A66B';

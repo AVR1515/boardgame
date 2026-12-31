@@ -55,10 +55,10 @@ export function Preparar() {
         {hum > 1 && <p className="nota">Se pasan el teléfono: cada quien verá sus cartas en secreto.</p>}
       </fieldset>
       <fieldset>
-        <legend>{hum > 1 ? 'Viajero de la primera persona' : 'Tu viajero'}</legend>
+        <legend>{hum > 1 ? 'Ficha de la primera persona' : 'Tu ficha'}</legend>
         <div className="elige-viajero">{VIAJEROS.map((v, i) => (
           <button key={v.id} className={yo === i ? 'on' : ''} aria-pressed={yo === i} onClick={() => setYo(i)}>
-            <span className="retrato" aria-hidden="true" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}viajeros/${v.id}.png)` }} />
+            <PeonSvg color={v.color} />
             <span>{v.nombre}</span>
           </button>))}
         </div>
@@ -153,5 +153,18 @@ export function Resultados() {
         <button className="gran sec" onClick={volverAlInicio}>Inicio</button>
       </div>
     </div>
+  );
+}
+
+/** Dibujo del peón para escoger color. */
+function PeonSvg({ color }: { color: string }) {
+  return (
+    <svg className="retrato" viewBox="0 0 60 72" aria-hidden="true">
+      <ellipse cx="30" cy="64" rx="22" ry="5" fill="rgba(0,0,0,.18)" />
+      <path d="M8 62 Q8 56 20 52 Q25 34 25 28 L35 28 Q35 34 40 52 Q52 56 52 62 Q52 66 30 66 Q8 66 8 62Z" fill={color} stroke="#1F2330" strokeWidth="2.4" strokeLinejoin="round" />
+      <ellipse cx="30" cy="29" rx="9" ry="2.6" fill="#C9A24A" stroke="#1F2330" strokeWidth="1.6" />
+      <circle cx="30" cy="16" r="12" fill={color} stroke="#1F2330" strokeWidth="2.4" />
+      <ellipse cx="26" cy="11.5" rx="4" ry="3" fill="rgba(255,255,255,.5)" />
+    </svg>
   );
 }

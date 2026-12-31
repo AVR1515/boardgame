@@ -17,7 +17,7 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - El texto del historial vive en `motor/frases.ts` (describe eventos; no decide).
 
 ## Fase 2 (prueba de sensación) — cómo está armado
-- `src/escena`: `geometria.ts` (ruta: radio 440+46·cos4θ, 32 casillas de igual arco; mundo 1 u = 40 de mesa, Norte = −Z), `Tablero`, `Rosa` (+ halos de zona), `Fichas`, `Camara`, `Escena`. `viajero.ts` es el contrato de un personaje (un `.glb` futuro lo implementa); `viajeros/coqui.ts` es la geometría propia.
+- `src/escena`: `geometria.ts` (ruta: radio 440+46·cos4θ, 32 casillas de igual arco; mundo 1 u = 40 de mesa, Norte = −Z), `Tablero`, `Rosa` (+ halos de zona), `Fichas`, `Camara`, `Escena`. `viajero.ts` es el contrato de un personaje (un `.glb` futuro lo implementa); `viajeros/peon.ts` es el peón (base, cuerpo torneado y bola) que usa el juego.
 - `src/escena/mundo.ts`: puente donde la escena registra sus piezas y el director las usa. La escena no sabe de reglas.
 - `src/director`: `tiempo.ts` (reloj con velocidad normal/rápida/saltar; todo animado pasa por `anima()`), `sonido.ts` (Web Audio sintetizado; nada suena antes del primer toque), `director.ts` (evento → animación; saltos casilla por casilla, Relevo, Rosa, retroceso, celebración).
 - Alturas: el bisel de la casilla suma 0.05; `Y_SUPERIOR` = 0.8 es donde pisan los personajes.
@@ -36,8 +36,7 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Pendiente para fases 4–5: efectos pulidos (lazo de compañeros, nube 3D, podio y confeti), reglas, ajustes, tutorial, varios jugadores en un teléfono y guardado automático.
 
 ## Fase 4 (personajes, paisajes, efectos y sonido) — cómo está armado
-- Viajeros: `escena/viajeros/` — `kit.ts` (primitivas + `animar`, animador común de espera/celebra/sorpresa/triste), `coqui.ts`, `otros.ts` (tortuga, colibrí, cangrejo, cabra, zorro), `index.ts` (`VIAJEROS`: catálogo; un `.glb` se registra aquí implementando `Viajero`). El jugador escoge el suyo en «Preparar»; los rivales reciben los demás en orden. `NOMBRES` (director) se rellena con el apodo de cada viajero al empezar. Retratos de la pantalla de elegir: `public/viajeros/*.png` (generados con `?viajeros&solo=id`).
-- `?viajeros` (`ui/Galeria.tsx`): galería para revisar siluetas; `&emo=celebra|sorpresa|triste`.
+- Fichas: `escena/viajeros/` — `peon.ts` (peón de mesa, solo cambia el color; animaciones de espera/celebra/sorpresa/triste), `index.ts` (`VIAJEROS`: 6 colores; un `.glb` se registra aquí implementando `Viajero`). El jugador escoge su color en «Preparar»; los rivales reciben los demás en orden. `NOMBRES` y `COLOR_JUGADOR` se rellenan al empezar según la ficha de cada asiento. (Antes eran animales; se cambiaron por peones para que sea fácil fabricarlos.)
 - `escena/Paisaje.tsx`: paisaje fijo por zona (Norte playa/sol, Este muelle/mar, Sur montes/nieve, Oeste jardín/flor). Decoración; no sabe de reglas.
 - `escena/Efectos.tsx` (`mundo.efectos`): `lazo` (Compañeros), `podio` + `confeti` (final). La cámara `enfocar(p, dist, polar)`.
 - Sonido: `sonidos.companeros()`, `sonidos.fanfarria()` nuevos (todo sintetizado).

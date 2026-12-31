@@ -12,8 +12,6 @@ if (q.has('cartas')) {
   void Promise.all([document.fonts.load('700 40px Fraunces'), document.fonts.load('600 20px Fraunces')]).catch(() => {}).then(() => import('./ui/GaleriaCartas.tsx')).then(({ GaleriaCartas }) => createRoot(raiz).render(<StrictMode><GaleriaCartas /></StrictMode>));
 } else if (q.has('lab')) {
   void import('./lab/main.tsx'); // laboratorio de reglas (fase 1)
-} else if (q.has('viajeros')) {
-  void import('./ui/Galeria.tsx').then(({ Galeria }) => createRoot(raiz).render(<StrictMode><Galeria /></StrictMode>)); // galería de personajes (fase 4)
 } else if (q.has('prueba')) {
   void import('./ui/PruebaSensacion.tsx').then(({ PruebaSensacion }) => createRoot(raiz).render(<StrictMode><PruebaSensacion /></StrictMode>)); // prueba de sensación (fase 2)
 } else {

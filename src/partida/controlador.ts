@@ -1,5 +1,6 @@
 import { NOMBRES } from '../director/director.ts';
 import { VIAJEROS } from '../escena/viajeros/index.ts';
+import { COLOR_JUGADOR } from '../escena/colores.ts';
 // Controlador de la partida: une el motor (reglas), los rivales automáticos y el director (animación).
 // El jugador humano es siempre el asiento 0. Los rivales responden con `vistaPara`, nunca ven cartas ocultas.
 import { AZAR_POR_DIFICULTAD, aplicar, crearAzar, crearPartida, decidir, vistaPara } from '../motor/index.ts';
@@ -25,6 +26,7 @@ function correrBots(estado: Estado, eventos: Evento[]): { estado: Estado; evento
 
 function ponerNombres(config: Config): void {
   const orden = [config.miViajero, ...VIAJEROS.map((_, i) => i).filter((i) => i !== config.miViajero)];
+  orden.forEach((v, i) => { COLOR_JUGADOR[i] = VIAJEROS[v].color; });
   NOMBRES.forEach((_, i) => { NOMBRES[i] = i === 0 && config.humanos === 1 ? 'Tú' : VIAJEROS[orden[i]].apodo; });
 }
 const viajerosDe = (miViajero: number): number[] => [miViajero, ...VIAJEROS.map((_, i) => i).filter((i) => i !== miViajero)];

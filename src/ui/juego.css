@@ -6,7 +6,7 @@
   font-family: Figtree, system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-html, body, #raiz { margin:0; height:100%; overflow:hidden; background:var(--menta); color:var(--tinta); -webkit-tap-highlight-color: transparent; }
+html, body, #raiz { margin:0; height:100%; overflow:hidden; background:#2A1D15; color:var(--tinta); -webkit-tap-highlight-color: transparent; }
 .app { position:fixed; inset:0; overflow:hidden; user-select:none; -webkit-user-select:none; }
 .escena { position:absolute; inset:0; }
 button { font: 700 15px/1.1 Figtree, system-ui, sans-serif; color:inherit; cursor:pointer; }
@@ -74,9 +74,9 @@ legend { font:800 16px Figtree, sans-serif; margin:0 auto 8px; }
 .etq { position:absolute; bottom:0; font-size:10px; background:#FBF5E6; color:var(--tinta); }
 
 /* ── Abajo: mesa + mano ── */
-.abajo { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; z-index:3; pointer-events:none; padding-bottom:env(safe-area-inset-bottom); }
+.abajo { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; z-index:3; pointer-events:none; }
 .abajo > * { pointer-events:auto; }
-.panel-mano { width:100%; background:linear-gradient(to top, rgba(42,29,21,.97) 70%, rgba(42,29,21,0)); padding:10px 8px 10px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.panel-mano { width:100%; background:linear-gradient(to top, rgba(42,29,21,.97) 70%, rgba(42,29,21,0)); padding:10px 8px max(10px, env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:8px; }
 .decision { width:min(100%, 620px); display:flex; flex-direction:column; align-items:center; gap:6px; background:var(--centro); border-radius:16px; padding:8px 12px; box-shadow:0 4px 12px rgba(23,35,63,.2); }
 .pregunta { margin:0; font-weight:800; font-size:15px; text-align:center; }
 .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
@@ -161,7 +161,7 @@ legend { font:800 16px Figtree, sans-serif; margin:0 auto 8px; }
 .elige-viajero { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
 .elige-viajero button { min-height:96px; border:3px solid var(--tinta); background:#FBF5E6; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px; font-weight:800; }
 .elige-viajero button.on { background:var(--sol); box-shadow:0 0 0 3px var(--tinta); }
-.retrato { width:72px; height:72px; border-radius:12px; background-color:var(--menta); background-size:150%; background-position:50% 62%; background-repeat:no-repeat; }
+.retrato { width:60px; height:72px; }
 
 .resultados { place-items:end center; }
 .resultados .hoja { margin-bottom:max(8px, env(safe-area-inset-bottom)); }
