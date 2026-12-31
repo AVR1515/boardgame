@@ -81,7 +81,7 @@ export function Mano() {
         </div>
       )}
       {q && t && (
-        <div className="decision" role="group" aria-label="Decisión">
+        <div className={`decision ${eligeCarta && q.tipo !== 'cambio' ? '' : 'flota'}`} role="group" aria-label="Decisión">
           <p className="pregunta">{t.titulo}</p>
           {q.tipo === 'rosa' && <div className="chips">{PALOS.map((k, x) => <button key={k} className="op" onClick={() => responder(x, yo)}><SimboloPalo palo={k} className="op-s" caja /> {NOMBRE_PALO[k]}</button>)}</div>}
           {(q.tipo === 'amiga' || q.tipo === 'rival') && <div className="chips">{q.opciones.map((j) => <button key={j} className="op" onClick={() => responder(j, yo)}>{NOMBRES[j]} <small>· va en {estado!.pos[j]}</small></button>)}</div>}
