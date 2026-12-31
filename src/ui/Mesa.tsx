@@ -39,6 +39,7 @@ export function Superposiciones() {
   const duelo = useJuego((s) => s.duelo);
   const nube = useJuego((s) => s.nube);
   const popup = useJuego((s) => s.rumboPopup);
+  const solo = useJuego((s) => s.config.humanos === 1);
   return (
     <>
       {popup && (
@@ -59,7 +60,7 @@ export function Superposiciones() {
       )}
       {nube && (
         <div className="nube" role="status">
-          <span className="nube-t">{nube.jugador === 0 ? 'Crees' : `${NOMBRES[nube.jugador]} cree`} que {nube.de === 0 ? 'jugarás' : `${NOMBRES[nube.de]} jugará`}</span>
+          <span className="nube-t">{solo && nube.jugador === 0 ? 'Crees' : `${NOMBRES[nube.jugador]} cree`} que {solo && nube.de === 0 ? 'jugarás' : `${NOMBRES[nube.de]} jugará`}</span>
           <SimboloPalo palo={nube.palo} className="nube-s" caja />
         </div>
       )}

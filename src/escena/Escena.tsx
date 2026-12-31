@@ -39,13 +39,15 @@ function Mar() {
   );
 }
 
-export function Escena({ np, viajeros }: { np: number; viajeros?: number[] }) {
+import type { Calidad } from '../ajustes.ts';
+
+export function Escena({ np, viajeros, calidad = 'alta' }: { np: number; viajeros?: number[]; calidad?: Calidad }) {
   useEffect(() => { document.body.style.background = MENTA; }, []);
   return (
     <Canvas
-      shadows="soft"
+      shadows={calidad === 'baja' ? false : 'soft'}
       flat
-      dpr={[1, 2]}
+      dpr={calidad === 'baja' ? [1, 1] : calidad === 'media' ? [1, 1.5] : [1, 2]}
       camera={{ fov: 38, position: [0, 34, 40], near: 0.5, far: 900 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0, touchAction: 'none' }}
@@ -58,7 +60,7 @@ export function Escena({ np, viajeros }: { np: number; viajeros?: number[] }) {
         intensity={2.3}
         color="#FFE3B3"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={calidad === 'alta' ? [2048, 2048] : [1024, 1024]}
         shadow-camera-left={-18} shadow-camera-right={18} shadow-camera-top={18} shadow-camera-bottom={-18}
         shadow-camera-near={5} shadow-camera-far={80}
         shadow-bias={-0.0004} shadow-normalBias={0.03}

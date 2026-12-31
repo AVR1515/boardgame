@@ -1,7 +1,7 @@
 import { NOMBRE_PALO, NOMBRE_ZONA, META, N, paloDeZona, zona } from '../motor/index.ts';
 import { COLOR_JUGADOR } from '../escena/colores.ts';
 import { NOMBRES } from '../director/director.ts';
-import { useJuego, poner } from '../partida/almacen.ts';
+import { useJuego, poner, humanoActivo } from '../partida/almacen.ts';
 import { useAjustes } from '../ajustes.ts';
 import { reloj } from '../director/tiempo.ts';
 import { SimboloPalo } from './Simbolos.tsx';
@@ -12,7 +12,10 @@ export function Hud() {
   const leyenda = useAjustes((s) => s.leyenda);
   const ocupado = useAjustes((s) => s.ocupado);
   const abierto = useJuego((s) => s.historialAbierto);
-  const z = zona((visual.pos[0] ?? 0) % N);
+  const humanos = useJuego((s) => s.config.humanos);
+  const estado = useJuego((s) => s.estado);
+  const yo = humanos > 1 ? (humanoActivo(estado, humanos) ?? 0) : 0;
+  const z = zona((visual.pos[yo] ?? 0) % N);
   const miPalo = paloDeZona(visual.rosa, z);
 
   return (
@@ -23,7 +26,7 @@ export function Hud() {
           {visual.rumbo ? <><SimboloPalo palo={visual.rumbo} className="chip-s" caja /><b>{NOMBRE_PALO[visual.rumbo]}</b></> : <b>—</b>}
         </div>
         <div className="chip" aria-label={`Tu zona es ${NOMBRE_ZONA[z]} y su palo es ${NOMBRE_PALO[miPalo]}: tu carta de ese palo vale 3 más`}>
-          <span className="chip-t">Tu zona</span>
+          <span className="chip-t">{humanos > 1 ? 'Zona' : 'Tu zona'}</span>
           <b>{NOMBRE_ZONA[z]}</b>
           <SimboloPalo palo={miPalo} className="chip-s" caja /><b>{NOMBRE_PALO[miPalo]}</b>
         </div>
@@ -38,7 +41,7 @@ export function Hud() {
         {Array.from({ length: np }, (_, i) => {
           const p = visual.pos[i] ?? 0;
           return (
-            <li key={i} className={i === 0 ? 'yo' : ''}>
+            <li key={i} className={humanos === 1 && i === 0 ? 'yo' : ''}>
               <span className="punto" style={{ background: COLOR_JUGADOR[i] }} aria-hidden="true" />
               <span className="jn">{NOMBRES[i]}</span>
               <span className="jv">{p >= META ? '¡Meta!' : `V${p >= N ? 2 : 1} · faltan ${META - p}`}</span>

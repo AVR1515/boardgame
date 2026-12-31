@@ -2,21 +2,29 @@ import { useState } from 'react';
 import type { Dificultad } from '../motor/index.ts';
 import { COLOR_JUGADOR } from '../escena/colores.ts';
 import { NOMBRES } from '../director/director.ts';
-import { poner, useJuego } from '../partida/almacen.ts';
-import { nuevaPartida, volverAlInicio } from '../partida/controlador.ts';
+import { hayGuardado, poner, useJuego } from '../partida/almacen.ts';
+import { continuarPartida, nuevaPartida, volverAlInicio } from '../partida/controlador.ts';
 import { activarAudio } from '../director/sonido.ts';
 import { useAjustes } from '../ajustes.ts';
 import { reloj } from '../director/tiempo.ts';
 import { VIAJEROS } from '../escena/viajeros/index.ts';
+import { Reglas } from './Reglas.tsx';
 
 export function Inicio() {
+  const [guardada] = useState(hayGuardado);
   return (
     <main className="pantalla inicio">
       <div className="rayos" aria-hidden="true" />
       <h1 className="logo">RUMBO</h1>
       <p className="lema">Juega tu carta. Toma la delantera.</p>
-      <div className="acciones">
-        <button className="gran prim" onClick={() => { activarAudio(); poner({ pantalla: 'preparar' }); }}>Jugar</button>
+      <div className="acciones col">
+        {guardada && <button className="gran prim" onClick={() => { activarAudio(); void continuarPartida(); }}>Continuar partida</button>}
+        <button className={`gran ${guardada ? 'sec' : 'prim'}`} onClick={() => { activarAudio(); poner({ pantalla: 'preparar' }); }}>{guardada ? 'Partida nueva' : 'Jugar'}</button>
+        <button className="gran sec" onClick={() => { activarAudio(); void nuevaPartida(2, 'facil', 0, { tutorial: true }); }}>Aprender a jugar</button>
+        <div className="fila-chica">
+          <button className="gran sec" onClick={() => poner({ panel: 'reglas' })}>Reglas</button>
+          <button className="gran sec" onClick={() => poner({ panel: 'ajustes' })}>Ajustes</button>
+        </div>
       </div>
       <p className="pie">2 a 6 jugadores · sin dados</p>
     </main>
@@ -28,6 +36,8 @@ export function Preparar() {
   const [np, setNp] = useState(cfg.np);
   const [dif, setDif] = useState<Dificultad>(cfg.dificultad);
   const [yo, setYo] = useState(cfg.miViajero);
+  const [humanos, setHumanos] = useState(1);
+  const hum = Math.min(humanos, np);
   const dificultades: [Dificultad, string, string][] = [['facil', 'Fácil', 'Los rivales se equivocan a menudo'], ['normal', 'Normal', 'Una partida pareja'], ['dificil', 'Difícil', 'Rivales que casi no fallan']];
   return (
     <main className="pantalla preparar">
@@ -35,10 +45,15 @@ export function Preparar() {
       <fieldset>
         <legend>¿Cuántos jugadores?</legend>
         <div className="seg">{[2, 3, 4, 5, 6].map((n) => <button key={n} className={np === n ? 'on' : ''} aria-pressed={np === n} onClick={() => setNp(n)}>{n}</button>)}</div>
-        <p className="nota">{np === 2 ? "Tú y un rival automático." : `Tú y ${np - 1} rivales automáticos.`}</p>
+        <p className="nota">{hum === np ? 'Todas son personas.' : hum === 1 ? (np === 2 ? 'Tú y un rival automático.' : `Tú y ${np - 1} rivales automáticos.`) : `${hum} personas y ${np - hum} automático${np - hum > 1 ? 's' : ''}.`}</p>
       </fieldset>
       <fieldset>
-        <legend>Tu viajero</legend>
+        <legend>Personas en este teléfono</legend>
+        <div className="seg">{Array.from({ length: np }, (_, i) => i + 1).map((n) => <button key={n} className={hum === n ? 'on' : ''} aria-pressed={hum === n} onClick={() => setHumanos(n)}>{n}</button>)}</div>
+        {hum > 1 && <p className="nota">Se pasan el teléfono: cada quien verá sus cartas en secreto.</p>}
+      </fieldset>
+      <fieldset>
+        <legend>{hum > 1 ? 'Viajero de la primera persona' : 'Tu viajero'}</legend>
         <div className="elige-viajero">{VIAJEROS.map((v, i) => (
           <button key={v.id} className={yo === i ? 'on' : ''} aria-pressed={yo === i} onClick={() => setYo(i)}>
             <span className="retrato" aria-hidden="true" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}viajeros/${v.id}.png)` }} />
@@ -51,28 +66,60 @@ export function Preparar() {
         <div className="dif">{dificultades.map(([d, t, s]) => <button key={d} className={dif === d ? 'on' : ''} aria-pressed={dif === d} onClick={() => setDif(d)}><b>{t}</b><small>{s}</small></button>)}</div>
       </fieldset>
       <div className="acciones">
-        <button className="gran prim" onClick={() => { activarAudio(); void nuevaPartida(np, dif, yo); }}>Empezar</button>
+        <button className="gran prim" onClick={() => { activarAudio(); void nuevaPartida(np, dif, yo, { humanos: hum }); }}>Empezar</button>
         <button className="gran sec" onClick={() => poner({ pantalla: 'inicio' })}>Atrás</button>
       </div>
     </main>
   );
 }
 
+export function PanelAjustes() {
+  const a = useAjustes();
+  const fila = (titulo: string, activo: boolean, f: (v: boolean) => void) => (
+    <button className={activo ? 'on' : ''} role="switch" aria-checked={activo} onClick={() => f(!activo)}><span>{titulo}</span><b>{activo ? 'Sí' : 'No'}</b></button>
+  );
+  return (
+    <div className="ajustes">
+      {fila('Sonido', a.sonido, (v) => a.fijar({ sonido: v }))}
+      {fila('Música', a.musica, (v) => a.fijar({ musica: v }))}
+      {fila('Vibración', a.vibrar, (v) => a.fijar({ vibrar: v }))}
+      {fila('Animaciones rápidas', a.velocidad === 'rapida', (v) => a.fijar({ velocidad: v ? 'rapida' : 'normal' }))}
+      <fieldset>
+        <legend>Calidad gráfica</legend>
+        <div className="seg ancha">{(['baja', 'media', 'alta'] as const).map((c) => <button key={c} className={a.calidad === c ? 'on' : ''} aria-pressed={a.calidad === c} onClick={() => a.fijar({ calidad: c })}>{c[0].toUpperCase() + c.slice(1)}</button>)}</div>
+        <p className="nota">Si el juego va lento en tu teléfono, prueba «Baja».</p>
+      </fieldset>
+    </div>
+  );
+}
+
 export function Pausa() {
-  const velocidad = useAjustes((s) => s.velocidad);
-  const sonido = useAjustes((s) => s.sonido);
-  const fijar = useAjustes((s) => s.fijar);
   const continuar = () => { reloj.pausado = false; poner({ pausa: false }); };
   return (
     <div className="velo" role="dialog" aria-modal="true" aria-label="Pausa">
       <div className="hoja">
         <h2>Pausa</h2>
         <button className="gran prim" autoFocus onClick={continuar}>Seguir jugando</button>
-        <div className="fila-op">
-          <button className={velocidad === 'rapida' ? 'on' : ''} aria-pressed={velocidad === 'rapida'} onClick={() => fijar({ velocidad: velocidad === 'rapida' ? 'normal' : 'rapida' })}>Velocidad rápida</button>
-          <button className={sonido ? 'on' : ''} aria-pressed={sonido} onClick={() => fijar({ sonido: !sonido })}>Sonido</button>
+        <PanelAjustes />
+        <div className="fila-chica">
+          <button className="gran sec" onClick={() => poner({ panel: 'reglas' })}>Reglas</button>
+          <button className="gran sec" onClick={() => { reloj.pausado = false; volverAlInicio(); }}>Salir al inicio</button>
         </div>
-        <button className="gran sec" onClick={() => { reloj.pausado = false; volverAlInicio(); }}>Salir al inicio</button>
+        <p className="nota">Tu partida se guarda sola: puedes continuarla desde el inicio.</p>
+      </div>
+    </div>
+  );
+}
+
+export function Panel() {
+  const panel = useJuego((s) => s.panel);
+  if (!panel) return null;
+  return (
+    <div className="velo panel" role="dialog" aria-modal="true" aria-label={panel === 'reglas' ? 'Reglas' : 'Ajustes'}>
+      <div className="hoja ancha">
+        <h2>{panel === 'reglas' ? 'Cómo se juega' : 'Ajustes'}</h2>
+        <div className="scroll">{panel === 'reglas' ? <Reglas /> : <PanelAjustes />}</div>
+        <button className="gran prim" autoFocus onClick={() => poner({ panel: null })}>Cerrar</button>
       </div>
     </div>
   );
@@ -86,7 +133,7 @@ export function Resultados() {
   return (
     <div className="velo resultados" role="dialog" aria-modal="true" aria-label="Resultados">
       <div className="hoja">
-        <h2>{r.ganador === 0 ? '¡Ganaste!' : `Gana ${NOMBRES[r.ganador]}`}</h2>
+        <h2>{r.ganador === 0 && cfg.humanos === 1 ? '¡Ganaste!' : `Gana ${NOMBRES[r.ganador]}`}</h2>
         <p className="nota">en {r.ronda} rondas</p>
         <ol className="ranking">
           {r.ranking.map((j, i) => (
@@ -98,7 +145,7 @@ export function Resultados() {
             </li>
           ))}
         </ol>
-        <button className="gran prim" autoFocus onClick={() => void nuevaPartida(cfg.np, cfg.dificultad, cfg.miViajero)}>Jugar otra</button>
+        <button className="gran prim" autoFocus onClick={() => void nuevaPartida(cfg.np, cfg.dificultad, cfg.miViajero, { humanos: cfg.humanos, tutorial: cfg.tutorial })}>Jugar otra</button>
         <button className="gran sec" onClick={volverAlInicio}>Inicio</button>
       </div>
     </div>

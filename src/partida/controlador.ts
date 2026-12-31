@@ -5,15 +5,16 @@ import { VIAJEROS } from '../escena/viajeros/index.ts';
 import { AZAR_POR_DIFICULTAD, aplicar, crearAzar, crearPartida, decidir, vistaPara } from '../motor/index.ts';
 import type { Dificultad, Estado, Evento } from '../motor/index.ts';
 import { director } from '../director/director.ts';
-import { leer, poner } from './almacen.ts';
+import { cargarGuardado, leer, poner, type Config } from './almacen.ts';
 
 let azarBots: () => number = Math.random as () => number;
 let probAzar = 0;
+let humanos = 1;
 
-/** Los rivales automáticos contestan todo lo suyo; se detiene cuando el humano tiene algo que decidir. */
+/** Los rivales automáticos contestan todo lo suyo; se detiene cuando una persona tiene algo que decidir. */
 function correrBots(estado: Estado, eventos: Evento[]): { estado: Estado; eventos: Evento[] } {
   for (;;) {
-    const q = estado.pendientes.find((p) => p.jugador !== 0);
+    const q = estado.pendientes.find((p) => p.jugador >= humanos);
     if (estado.gana !== null || !q) break;
     const r = aplicar(estado, { tipo: 'responder', jugador: q.jugador, valor: decidir(vistaPara(estado, q.jugador), q, azarBots, probAzar) });
     estado = r.estado;
@@ -22,17 +23,25 @@ function correrBots(estado: Estado, eventos: Evento[]): { estado: Estado; evento
   return { estado, eventos };
 }
 
-export async function nuevaPartida(np: number, dificultad: Dificultad, miViajero = 0): Promise<void> {
-  // El jugador usa el viajero que escogió; los rivales reciben los demás en orden.
-  const viajeros = [miViajero, ...VIAJEROS.map((_, i) => i).filter((i) => i !== miViajero)];
-  NOMBRES.forEach((_, i) => { NOMBRES[i] = i === 0 ? 'Tú' : VIAJEROS[viajeros[i]].apodo; });
+function ponerNombres(config: Config): void {
+  const orden = [config.miViajero, ...VIAJEROS.map((_, i) => i).filter((i) => i !== config.miViajero)];
+  NOMBRES.forEach((_, i) => { NOMBRES[i] = i === 0 && config.humanos === 1 ? 'Tú' : VIAJEROS[orden[i]].apodo; });
+}
+const viajerosDe = (miViajero: number): number[] => [miViajero, ...VIAJEROS.map((_, i) => i).filter((i) => i !== miViajero)];
+
+export interface OpcionesPartida { humanos?: number; tutorial?: boolean }
+
+export async function nuevaPartida(np: number, dificultad: Dificultad, miViajero = 0, opc: OpcionesPartida = {}): Promise<void> {
+  const config: Config = { np, dificultad, viajeros: viajerosDe(miViajero), miViajero, humanos: Math.min(opc.humanos ?? 1, np), tutorial: opc.tutorial };
+  humanos = config.humanos;
+  ponerNombres(config);
   const semilla = Math.floor(Math.random() * 2 ** 31);
   azarBots = crearAzar(semilla ^ 0x2545f491);
   probAzar = AZAR_POR_DIFICULTAD[dificultad];
   const r0 = crearPartida({ np, semilla });
   const r = correrBots(r0.estado, [...r0.eventos]);
   poner({
-    pantalla: 'juego', pausa: false, historialAbierto: false, config: { np, dificultad, viajeros, miViajero }, estado: r.estado,
+    pantalla: 'juego', pausa: false, historialAbierto: false, panel: null, listo: null, tutorial: opc.tutorial ? 0 : null, config, estado: r.estado,
     visual: { rumbo: null, rosa: 0, pos: Array(np).fill(0), ronda: 0 },
     mesa: null, rumboPopup: null, duelo: null, nube: null, historial: [], resultado: null,
   });
@@ -40,13 +49,32 @@ export async function nuevaPartida(np: number, dificultad: Dificultad, miViajero
   void director.reproducir(r.eventos);
 }
 
-/** Respuesta del jugador humano a su decisión pendiente. */
-export function responder(valor: number): void {
+/** Retoma la partida guardada: se coloca todo como estaba, sin repetir las animaciones. */
+export async function continuarPartida(): Promise<boolean> {
+  const g = cargarGuardado();
+  if (!g) return false;
+  const { estado, config } = g;
+  humanos = config.humanos;
+  ponerNombres(config);
+  azarBots = crearAzar((estado.semilla ^ 0x2545f491) + estado.ronda * 7919);
+  probAzar = AZAR_POR_DIFICULTAD[config.dificultad];
+  poner({
+    pantalla: 'juego', pausa: false, historialAbierto: false, panel: null, listo: null, tutorial: null, config, estado,
+    visual: { rumbo: estado.rumbo, rosa: estado.rosa, pos: estado.pos.slice(), ronda: estado.ronda },
+    mesa: null, rumboPopup: null, duelo: null, nube: null, historial: [], resultado: null,
+  });
+  await director.prepararPartida(config.np);
+  director.restaurar(estado.pos, estado.rosa, estado.huellas);
+  return true;
+}
+
+/** Respuesta de una persona a su decisión pendiente (por defecto, el asiento 0). */
+export function responder(valor: number, jugador = 0): void {
   const e = leer().estado;
   if (!e || e.gana !== null) return;
-  const q = e.pendientes.find((p) => p.jugador === 0);
+  const q = e.pendientes.find((p) => p.jugador === jugador);
   if (!q) return;
-  const r0 = aplicar(e, { tipo: 'responder', jugador: 0, valor });
+  const r0 = aplicar(e, { tipo: 'responder', jugador, valor });
   const r = correrBots(r0.estado, [...r0.eventos]);
   poner({ estado: r.estado });
   void director.reproducir(r.eventos);
@@ -54,5 +82,5 @@ export function responder(valor: number): void {
 
 export function volverAlInicio(): void {
   director.detener();
-  poner({ pantalla: 'inicio', estado: null, pausa: false, mesa: null, duelo: null, nube: null, rumboPopup: null });
+  poner({ pantalla: 'inicio', estado: null, pausa: false, panel: null, listo: null, tutorial: null, mesa: null, duelo: null, nube: null, rumboPopup: null });
 }

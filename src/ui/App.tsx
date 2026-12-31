@@ -3,9 +3,10 @@ import { Escena } from '../escena/Escena.tsx';
 import { useJuego } from '../partida/almacen.ts';
 import { useAjustes } from '../ajustes.ts';
 import { director } from '../director/director.ts';
-import { activarAudio, ajustesSonido } from '../director/sonido.ts';
+import { activarAudio, ajustesSonido, musica } from '../director/sonido.ts';
 import { reloj } from '../director/tiempo.ts';
-import { Inicio, Pausa, Preparar, Resultados } from './Pantallas.tsx';
+import { Inicio, Panel, Pausa, Preparar, Resultados } from './Pantallas.tsx';
+import { Tutor } from './Tutor.tsx';
 import { Hud } from './Hud.tsx';
 import { Mano } from './Mano.tsx';
 import { Mesa, Superposiciones } from './Mesa.tsx';
@@ -21,11 +22,14 @@ export function App() {
   const viajeros = useJuego((s) => s.config.viajeros);
   const velocidad = useAjustes((s) => s.velocidad);
   const sonido = useAjustes((s) => s.sonido);
+  const musicaOn = useAjustes((s) => s.musica);
+  const vibrar = useAjustes((s) => s.vibrar);
+  const calidad = useAjustes((s) => s.calidad);
   const ocupado = useAjustes((s) => s.ocupado);
   const toque = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => { reloj.velocidad = velocidad === 'rapida' ? 2.2 : 1; document.documentElement.style.setProperty('--vel', String(reloj.velocidad)); }, [velocidad]);
-  useEffect(() => { ajustesSonido.activo = sonido; }, [sonido]);
+  useEffect(() => { ajustesSonido.activo = sonido; ajustesSonido.musica = musicaOn; ajustesSonido.vibrar = vibrar; musica(sonido && musicaOn); }, [sonido, musicaOn, vibrar]);
   useEffect(() => {
     const f = () => activarAudio();
     window.addEventListener('pointerdown', f, { once: true });
@@ -33,7 +37,8 @@ export function App() {
     return () => { window.removeEventListener('pointerdown', f); window.removeEventListener('keydown', f); };
   }, []);
   useEffect(() => {
-    const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && useJuego.getState().pantalla === 'juego') { reloj.pausado = !useJuego.getState().pausa; useJuego.setState({ pausa: !useJuego.getState().pausa }); } };
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && useJuego.getState().panel) { useJuego.setState({ panel: null }); return; }
+      if (e.key === 'Escape' && useJuego.getState().pantalla === 'juego') { reloj.pausado = !useJuego.getState().pausa; useJuego.setState({ pausa: !useJuego.getState().pausa }); } };
     window.addEventListener('keydown', f);
     return () => window.removeEventListener('keydown', f);
   }, []);
@@ -50,19 +55,20 @@ export function App() {
         if (t && ocupado && (e.target as HTMLElement).tagName === 'CANVAS' && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 6) director.saltarAnimacion();
       }}
     >
-      <div className="escena" aria-hidden={!enJuego}><Escena np={np} viajeros={viajeros} /></div>
+      <div className="escena" aria-hidden={!enJuego}><Escena np={np} viajeros={viajeros} calidad={calidad} /></div>
       {pantalla === 'inicio' && <Inicio />}
       {pantalla === 'preparar' && <Preparar />}
       {enJuego && (
         <>
           <Hud />
           <Superposiciones />
-          <div className="abajo"><Mesa /><Mano /></div>
+          <div className="abajo"><Tutor /><Mesa /><Mano /></div>
           {ocupado && pantalla === 'juego' && <button className="saltar" onClick={() => director.saltarAnimacion()} aria-label="Saltar la animación">Saltar ⏭</button>}
           <Historial />
         </>
       )}
       {pausa && <Pausa />}
+      <Panel />
       {pantalla === 'resultados' && <Resultados />}
     </div>
   );

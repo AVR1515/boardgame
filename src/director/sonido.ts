@@ -2,7 +2,7 @@
 
 let ctx: AudioContext | null = null;
 let maestro: GainNode | null = null;
-export const ajustesSonido = { activo: true, volumen: 0.7 };
+export const ajustesSonido = { activo: true, volumen: 0.7, musica: true, vibrar: true };
 
 export function activarAudio(): void {
   try {
@@ -58,7 +58,7 @@ const nota = (base: number, i: number) => base * Math.pow(2, ESCALA[i % 8] / 12 
 export const sonidos = {
   /** «Boing» al despegar; sube con cada salto de la cadena. */
   salto(i = 0): void { const f = nota(330, i); tono(f, f * 1.9, 0.12, 'sine', 0.22); },
-  aterriza(): void { tono(170, 60, 0.13, 'sine', 0.5); ruido(0.06, 0.18, 0, 1400); },
+  aterriza(): void { tono(170, 60, 0.13, 'sine', 0.5); ruido(0.06, 0.18, 0, 1400); vibrar(10); },
   rosa(): void {
     for (let k = 0; k < 9; k++) { tono(1400 - k * 60, 600, 0.03, 'square', 0.05, k * 0.09); ruido(0.02, 0.1, k * 0.09, 3000); }
     tono(95, 38, 0.55, 'triangle', 0.5, 0.95); ruido(0.18, 0.25, 0.95, 700);
@@ -73,3 +73,25 @@ export const sonidos = {
   sorpresa(): void { tono(500, 1100, 0.14, 'sine', 0.2); },
   triste(): void { tono(420, 260, 0.35, 'sine', 0.18); },
 };
+
+/** Vibración corta (si el navegador la permite y el jugador no la apagó). */
+export function vibrar(ms = 12): void {
+  if (ajustesSonido.vibrar && typeof navigator !== 'undefined' && 'vibrate' in navigator) { try { navigator.vibrate(ms); } catch { /* no disponible */ } }
+}
+
+// ── Música: un fondo suave y tranquilo, generado en el momento (pentatónica, notas largas y bajitas). ──
+let temporizador: number | null = null;
+let paso = 0;
+const PENTA = [0, 2, 4, 7, 9, 12, 14];
+export function musica(encendida: boolean): void {
+  if (temporizador !== null) { clearInterval(temporizador); temporizador = null; }
+  if (!encendida) return;
+  const tocar = () => {
+    const mel = PENTA[(paso * 3 + (paso >> 2)) % PENTA.length];
+    const f = 261.63 * Math.pow(2, mel / 12);
+    tono(f, f, 2.6, 'sine', 0.045);
+    if (paso % 4 === 0) { const g = 130.81 * Math.pow(2, PENTA[(paso >> 2) % 4] / 12); tono(g, g, 4.5, 'triangle', 0.05); }
+    paso++;
+  };
+  temporizador = window.setInterval(() => { if (ajustesSonido.activo && ajustesSonido.musica) tocar(); }, 1500);
+}

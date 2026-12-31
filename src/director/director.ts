@@ -109,7 +109,7 @@ let generacion = 0;
 
 async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
   const f = (i: number) => mundo.fichas[i];
-  const l = frase(ev, NOMBRES, 0);
+  const l = frase(ev, NOMBRES, leer().config.humanos === 1 ? 0 : null);
   if (l) { anotar(ev, l); if (ev.t !== 'cartas_reveladas') ajustes({ leyenda: l }); }
   else if (ev.t === 'ronda_inicio') anotar(ev, `Ronda ${ev.ronda}`);
   switch (ev.t) {
@@ -290,6 +290,12 @@ export const director = {
     this.detener();
     for (let i = 0; i < 300 && mundo.fichas.length !== np; i++) await new Promise((r) => setTimeout(r, 20));
     this.reiniciar();
+  },
+  /** Coloca fichas, rosa y huellas como estaban al guardar, sin animar el camino. */
+  restaurar(pos: number[], rosa: number, huellas: Record<number, import('../motor/index.ts').Carta>): void {
+    mundo.fichas.forEach((fi) => colocarFicha(fi, pos[fi.i] ?? 0));
+    mundo.rosa?.fijar(rosa);
+    Object.entries(huellas).forEach(([c, carta]) => { void mundo.huellas?.dejar(Number(c), carta); });
   },
   /** Corta lo que esté en marcha (al salir de la partida). */
   detener(): void {

@@ -57,6 +57,16 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Dificultad de rivales = probabilidad de escoger carta al azar: fácil 50 %, normal 20 %, difícil 0 % (la difícil es el bot de referencia). *Pendiente de confirmar.*
 - Duelo: las dos cartas se piden a la vez (no importa el orden; mismo resultado que el original).
 
+## Fase 5 (tutorial, varios jugadores, ajustes, guardado) — cómo está armado
+- `src/ajustes.ts`: preferencias persistentes en `localStorage` (`rumbo-ajustes`): sonido, música, vibración, velocidad, calidad gráfica (`Escena` ajusta dpr y sombras). `sonido.ts`: `musica()` (fondo generado), `vibrar()`.
+- Guardado: `almacen.ts` guarda `{estado, config}` en `rumbo-partida` tras cada cambio del estado (se borra al terminar; el tutorial no guarda). `controlador.continuarPartida()` lo retoma y `director.restaurar()` coloca fichas, rosa y huellas sin animar. Se guarda justo cuando una persona tiene una decisión pendiente (los rivales ya contestaron).
+- Varias personas en un teléfono: `config.humanos` (asientos 0…humanos−1; el resto son rivales automáticos). `humanoActivo()` da a quién le toca; `Mano` muestra «Pásale el teléfono a…» y no pinta cartas hasta que esa persona confirma (`listo`). Con >1 humanos la historia usa `frase(…, null)` (nadie es «Tú»).
+- Tutorial: `ui/Tutor.tsx`; partida real de 2 contra un rival fácil, 5 avisos cortos (uno a la vez) controlados por `useJuego.tutorial`. Reglas: `ui/Reglas.tsx` (texto fiel a PROMPT §3). Pantallas emergentes `panel: 'reglas'|'ajustes'` (`Panel`).
+- Pendiente (fase 6): PWA/offline, instalación (aviso para iPhone), pantalla de carga, aviso de WebGL no disponible, rendimiento y calidad automática, accesibilidad a fondo.
+
+## Fase futura (pedida por el usuario): rediseño realista
+- Después de la fase 6, rediseñar el aspecto: tablero que parezca **real** (materiales físicos, luz y sombras creíbles, cartas muy detalladas), con vistas a una **versión física** del juego. Referencia de sensación: Monopoly en tableta/iPhone, **sin copiar su identidad**. Dejar de usar colores planos «digitales». Detalle en `PROMPT.md` §12, fase 7. No empezar sin acordar el alcance.
+
 ## Jugadores
 - El motor admite de **2 a 6** jugadores (cambio pedido por el usuario tras la fase 4; antes 3–6). Con 2 las reglas no cambian: el 1.º de la ronda gana 5 pasos y el 2.º 3. Simulación de 1,000 partidas con 2 jugadores: todas terminan, mediana 14 rondas, asientos 52.6 % / 47.4 %.
 

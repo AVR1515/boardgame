@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CASILLAS, N, NOMBRE_PALO, NOMBRE_ZONA, PALOS, esNumero, paloDeZona, zona } from '../motor/index.ts';
 import type { Carta, Pregunta } from '../motor/index.ts';
 import { NOMBRES } from '../director/director.ts';
-import { useJuego } from '../partida/almacen.ts';
+import { humanoActivo, poner, useJuego } from '../partida/almacen.ts';
 import { responder } from '../partida/controlador.ts';
 import { useAjustes } from '../ajustes.ts';
 import { CartaUI, nombreCartaCompleto } from './CartaUI.tsx';
@@ -29,20 +29,27 @@ export function Mano() {
   const pausa = useJuego((s) => s.pausa);
   const [sel, setSel] = useState<number | null>(null);
   const [vuela, setVuela] = useState<number | null>(null);
-  const q = !ocupado && estado && estado.gana === null ? estado.pendientes.find((p) => p.jugador === 0) : undefined;
-  const mano: Carta[] = estado?.mano[0] ?? [];
+  const humanos = useJuego((s) => s.config.humanos);
+  const listo = useJuego((s) => s.listo);
+  const activo = ocupado ? null : humanoActivo(estado, humanos);
+  const varios = humanos > 1;
+  // Con varias personas, la mano solo se ve cuando quien tiene el teléfono es a quien le toca.
+  const cubierta = varios && activo !== null && listo !== activo;
+  const yo = varios ? (activo ?? 0) : 0; // asiento cuya mano se muestra
+  const q = !ocupado && estado && estado.gana === null && !cubierta ? estado.pendientes.find((p) => p.jugador === yo) : undefined;
+  const mano: Carta[] = varios && (activo === null || cubierta) ? [] : estado?.mano[yo] ?? [];
   const eligeCarta = q && (q.tipo === 'carta' || q.tipo === 'duelo' || q.tipo === 'cambio');
-  const llave = q ? `${q.tipo}-${estado!.ronda}-${estado!.ctx.k}-${estado!.ctx.sub}` : '';
+  const llave = q ? `${yo}-${q.tipo}-${estado!.ronda}-${estado!.ctx.k}-${estado!.ctx.sub}` : '';
   const ultima = useRef('');
   useEffect(() => { if (ultima.current !== llave) { ultima.current = llave; setSel(null); setVuela(null); } }, [llave]);
 
-  const miZonaPalo = paloDeZona(visual.rosa, zona((visual.pos[0] ?? 0) % N));
+  const miZonaPalo = paloDeZona(visual.rosa, zona((visual.pos[yo] ?? 0) % N));
   const rumbo = visual.rumbo;
 
   const confirmar = (x: number) => {
     if (!q) return;
     setVuela(x);
-    window.setTimeout(() => { responder(x); setVuela(null); setSel(null); }, 300);
+    window.setTimeout(() => { responder(x, yo); setVuela(null); setSel(null); }, 300);
   };
   const tocar = (x: number) => {
     if (!eligeCarta || vuela !== null) return;
@@ -61,31 +68,38 @@ export function Mano() {
     return () => window.removeEventListener('keydown', f);
   });
 
-  const t = useMemo(() => (q ? textoPregunta(q, rumbo ? NOMBRE_PALO[rumbo] : '', visual.pos[0] ?? 0) : null), [q, rumbo, visual.pos]);
+  const t = useMemo(() => (q ? textoPregunta(q, rumbo ? NOMBRE_PALO[rumbo] : '', visual.pos[yo] ?? 0) : null), [q, rumbo, visual.pos, yo]);
   const sinCartas = !estado || estado.gana !== null;
 
   return (
     <section className="panel-mano" aria-label="Tu mano">
+      {cubierta && activo !== null && (
+        <div className="pasa-telefono" role="group" aria-label="Cambio de jugador">
+          <p>Pásale el teléfono a</p>
+          <b>{NOMBRES[activo]}</b>
+          <button className="gran prim" onClick={() => poner({ listo: activo })}>Soy {NOMBRES[activo]}: ver mis cartas</button>
+        </div>
+      )}
       {q && t && (
         <div className="decision" role="group" aria-label="Decisión">
           <p className="pregunta">{t.titulo}</p>
-          {q.tipo === 'rosa' && <div className="chips">{PALOS.map((k, x) => <button key={k} className="op" onClick={() => responder(x)}><SimboloPalo palo={k} className="op-s" caja /> {NOMBRE_PALO[k]}</button>)}</div>}
-          {(q.tipo === 'amiga' || q.tipo === 'rival') && <div className="chips">{q.opciones.map((j) => <button key={j} className="op" onClick={() => responder(j)}>{NOMBRES[j]} <small>· va en {estado!.pos[j]}</small></button>)}</div>}
-          {q.tipo === 'espejo' && <div className="chips">{q.cartas!.map((o) => <button key={o.jugador} className="op op-carta" onClick={() => responder(o.jugador)} aria-label={`${NOMBRES[o.jugador]}: ${nombreCartaCompleto(o.carta)}`}><CartaUI carta={o.carta} pequena /><small>{NOMBRES[o.jugador]}</small></button>)}</div>}
-          {q.tipo === 'palo' && <div className="chips">{PALOS.map((k, x) => <button key={k} className="op" onClick={() => responder(x)}><SimboloPalo palo={k} className="op-s" caja /> {NOMBRE_PALO[k]}</button>)}</div>}
+          {q.tipo === 'rosa' && <div className="chips">{PALOS.map((k, x) => <button key={k} className="op" onClick={() => responder(x, yo)}><SimboloPalo palo={k} className="op-s" caja /> {NOMBRE_PALO[k]}</button>)}</div>}
+          {(q.tipo === 'amiga' || q.tipo === 'rival') && <div className="chips">{q.opciones.map((j) => <button key={j} className="op" onClick={() => responder(j, yo)}>{NOMBRES[j]} <small>· va en {estado!.pos[j]}</small></button>)}</div>}
+          {q.tipo === 'espejo' && <div className="chips">{q.cartas!.map((o) => <button key={o.jugador} className="op op-carta" onClick={() => responder(o.jugador, yo)} aria-label={`${NOMBRES[o.jugador]}: ${nombreCartaCompleto(o.carta)}`}><CartaUI carta={o.carta} pequena /><small>{NOMBRES[o.jugador]}</small></button>)}</div>}
+          {q.tipo === 'palo' && <div className="chips">{PALOS.map((k, x) => <button key={k} className="op" onClick={() => responder(x, yo)}><SimboloPalo palo={k} className="op-s" caja /> {NOMBRE_PALO[k]}</button>)}</div>}
           {eligeCarta && (
             <div className="chips">
               <button className="op prim" disabled={sel === null || vuela !== null} onClick={() => sel !== null && confirmar(sel)}>{sel === null ? 'Toca una carta' : t.boton}</button>
-              {q.tipo === 'cambio' && <button className="op sec" onClick={() => responder(-1)}>Dejarla donde está</button>}
+              {q.tipo === 'cambio' && <button className="op sec" onClick={() => responder(-1, yo)}>Dejarla donde está</button>}
             </div>
           )}
         </div>
       )}
       <div className={`mano ${eligeCarta ? 'activa' : 'inactiva'}`} role="list">
-        {!sinCartas && mano.map((c, x) => {
+        {!sinCartas && !cubierta && mano.map((c, x) => {
           const manda = esNumero(c) && c.k === rumbo;
           const casa = esNumero(c) && c.k === miZonaPalo;
-          const desc = `${nombreCartaCompleto(c)}${manda ? ', es del palo que manda' : ''}${casa ? `, vale 3 más en tu zona ${NOMBRE_ZONA[zona((visual.pos[0] ?? 0) % N)]}` : ''}`;
+          const desc = `${nombreCartaCompleto(c)}${manda ? ', es del palo que manda' : ''}${casa ? `, vale 3 más en tu zona ${NOMBRE_ZONA[zona((visual.pos[yo] ?? 0) % N)]}` : ''}`;
           return (
             <button
               key={c.id}
