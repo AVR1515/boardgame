@@ -49,6 +49,8 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Cada carta física tiene `id` fijo (0–47) para animarla.
 
 ## Comandos
+Versión: se cambia en `package.json` (formato `0.7.0`; la app la muestra como `v0.7.0`) y se anota en `CHANGELOG.md`. **Cada mejora sube la versión y se anota ahí.**
+
 `npm run dev` (prueba 3D; laboratorio del motor en `?lab`) · `npm test` · `npm run tipos` · `npm run simular [-- n]` · `npm run build`
 
 ## Decisiones tomadas

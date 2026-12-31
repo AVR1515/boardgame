@@ -1,0 +1,34 @@
+# Historial de versiones de Rumbo
+
+Formato `vMAYOR.MENOR.PARCHE`. La versión actual se ve en la app (pantalla de inicio y Ajustes) y vive en `package.json`.
+
+- **MAYOR** (v1.0.0, v2.0.0…): cambios grandes. `v1.0.0` será la versión que apruebe el dueño del juego como final.
+- **MENOR** (v0.8.0, v0.9.0…): funciones o mejoras visibles nuevas, o un cambio de reglas aprobado.
+- **PARCHE** (v0.7.1, v0.7.2…): correcciones y ajustes pequeños.
+
+## v0.7.0 — Rediseño realista (versión actual)
+- Mesa de madera, tablero de cartón impreso con marco de nogal, rosa de latón, puertas de madera, luz cálida y reflejos suaves.
+- Cartas nuevas con arte detallado (papel con grano, marco, índices en las esquinas, emblemas con volumen, dorso ornamental).
+- Fichas convertidas en peones de mesa que solo cambian de color (violeta, marfil, naranja, azul, rosa, turquesa).
+- Interfaz en tonos de papel y madera; el panel inferior cubre el borde del iPad/iPhone; barra de estado translúcida en iOS.
+- Encuadre de cámara para iPhone, iPad (vertical y horizontal) y computadora.
+- Paisajes con superficie granulada; el historial se conserva al retomar una partida guardada.
+- Sistema de versiones (este archivo).
+
+## v0.6.0 — PWA y publicación (fase 6)
+- Instalable y sin internet, pantalla de carga, aviso si falta WebGL, calidad gráfica automática, accesibilidad revisada con axe-core, publicación en GitHub Pages.
+
+## v0.5.0 — Tutorial y ajustes (fase 5)
+- Tutorial, varias personas en un teléfono, ajustes (sonido, música, vibración, velocidad, calidad), reglas dentro del juego y guardado automático.
+
+## v0.4.0 — Personajes y efectos (fase 4)
+- Seis personajes, paisajes por zona, lazo de compañeros, podio y confeti, sonido sintetizado. (Los personajes se cambiaron después por peones.)
+
+## v0.3.0 — Partida completa (fase 3)
+- Partida contra rivales automáticos con interfaz completa: mano, mesa, duelo, adivina, historial.
+
+## v0.2.0 — Prueba de sensación (fase 2)
+- Tablero 3D, ficha que salta casilla por casilla, cámara que sigue, rosa giratoria.
+
+## v0.1.0 — Motor de reglas (fase 1)
+- Motor en TypeScript, pruebas, simulación de partidas y laboratorio. Después se amplió a 2–6 jugadores.

@@ -7,6 +7,7 @@ import { continuarPartida, nuevaPartida, volverAlInicio } from '../partida/contr
 import { activarAudio } from '../director/sonido.ts';
 import { useAjustes } from '../ajustes.ts';
 import { reloj } from '../director/tiempo.ts';
+import { VERSION } from '../version.ts';
 import { VIAJEROS } from '../escena/viajeros/index.ts';
 import { Reglas } from './Reglas.tsx';
 import { Avisos } from './Avisos.tsx';
@@ -29,6 +30,7 @@ export function Inicio() {
       </div>
       <Avisos />
       <p className="pie">2 a 6 jugadores · sin dados</p>
+      <p className="version" aria-label={`Versión ${VERSION}`}>{VERSION}</p>
     </main>
   );
 }
@@ -92,6 +94,7 @@ export function PanelAjustes() {
         <div className="seg ancha">{(['baja', 'media', 'alta'] as const).map((c) => <button key={c} className={a.calidad === c ? 'on' : ''} aria-pressed={a.calidad === c} onClick={() => a.fijar({ calidad: c })}>{c[0].toUpperCase() + c.slice(1)}</button>)}</div>
         <p className="nota">Con el ajuste automático, el juego baja la calidad solo si va lento.</p>
       </fieldset>
+      <p className="version" aria-label={`Versión ${VERSION}`}>Rumbo {VERSION}</p>
     </div>
   );
 }

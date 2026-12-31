@@ -63,7 +63,7 @@ export async function continuarPartida(): Promise<boolean> {
   poner({
     pantalla: 'juego', pausa: false, historialAbierto: false, panel: null, listo: null, tutorial: null, config, estado,
     visual: { rumbo: estado.rumbo, rosa: estado.rosa, pos: estado.pos.slice(), ronda: estado.ronda },
-    mesa: null, rumboPopup: null, duelo: null, nube: null, historial: [], resultado: null,
+    mesa: null, rumboPopup: null, duelo: null, nube: null, historial: g.historial ?? [], resultado: null,
   });
   await director.prepararPartida(config.np);
   director.restaurar(estado.pos, estado.rosa, estado.huellas);

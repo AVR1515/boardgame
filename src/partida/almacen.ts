@@ -68,7 +68,7 @@ export function humanoActivo(estado: Estado | null, humanos: number): number | n
 
 // ── Guardado automático (se retoma al volver) ──
 const CLAVE_GUARDADO = 'rumbo-partida';
-export interface Guardado { v: 1; estado: Estado; config: Config }
+export interface Guardado { v: 1; estado: Estado; config: Config; historial?: { ronda: number; lineas: string[] }[] }
 export function hayGuardado(): boolean { try { return localStorage.getItem(CLAVE_GUARDADO) !== null; } catch { return false; } }
 export function cargarGuardado(): Guardado | null {
   try { const g = JSON.parse(localStorage.getItem(CLAVE_GUARDADO) ?? 'null') as Guardado | null; return g && g.v === 1 && g.estado ? g : null; } catch { return null; }
@@ -78,6 +78,6 @@ useJuego.subscribe((s, prev) => {
   if (s.estado === prev.estado || !s.estado || s.config.tutorial) return;
   try {
     if (s.estado.gana !== null) localStorage.removeItem(CLAVE_GUARDADO);
-    else localStorage.setItem(CLAVE_GUARDADO, JSON.stringify({ v: 1, estado: s.estado, config: s.config } satisfies Guardado));
+    else localStorage.setItem(CLAVE_GUARDADO, JSON.stringify({ v: 1, estado: s.estado, config: s.config, historial: s.historial.slice(-40) } satisfies Guardado));
   } catch { /* sin almacenamiento */ }
 });

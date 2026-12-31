@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { ANCHO_RUTA, LARGO_CASILLA, puntoEn, sInicioCasilla } from './geometria.ts';
 import { COLOR_PALO } from './colores.ts';
+import { granoPapel } from './materiales.ts';
 
 const PISO = 0.62; // altura aproximada de la hierba de la isla
 
@@ -100,7 +101,7 @@ function Muneco({ x, z }: { x: number; z: number }) {
     <group position={[x, PISO, z]}>
       <mesh position={[0, 0.2, 0]} castShadow><sphereGeometry args={[0.22, 12, 8]} /><meshStandardMaterial color="#fff" /></mesh>
       <mesh position={[0, 0.54, 0]} castShadow><sphereGeometry args={[0.15, 12, 8]} /><meshStandardMaterial color="#fff" /></mesh>
-      <mesh position={[0, 0.54, 0.13]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.03, 0.14, 6]} /><meshStandardMaterial color="#FF8A00" /></mesh>
+      <mesh position={[0, 0.54, 0.13]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.03, 0.14, 6]} /><meshStandardMaterial color="#D9782A" /></mesh>
       <mesh position={[0, 0.42, 0]}><torusGeometry args={[0.12, 0.035, 6, 12]} /><meshStandardMaterial color={COLOR_PALO.flor} /></mesh>
     </group>
   );
@@ -111,7 +112,7 @@ function Flor({ x, z, c, h = 0.38 }: { x: number; z: number; c: string; h?: numb
     <group position={[x, PISO, z]}>
       <mesh position={[0, h / 2, 0]}><cylinderGeometry args={[0.012, 0.016, h, 5]} /><meshStandardMaterial color="#3F7447" /></mesh>
       {[0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2; return <mesh key={i} position={[Math.cos(a) * 0.075, h, Math.sin(a) * 0.075]}><sphereGeometry args={[0.062, 8, 6]} /><meshStandardMaterial color={c} roughness={0.5} /></mesh>; })}
-      <mesh position={[0, h + 0.01, 0]}><sphereGeometry args={[0.045, 8, 6]} /><meshStandardMaterial color="#FFE08A" /></mesh>
+      <mesh position={[0, h + 0.01, 0]}><sphereGeometry args={[0.045, 8, 6]} /><meshStandardMaterial color="#E6C877" /></mesh>
     </group>
   );
 }
@@ -126,7 +127,7 @@ function Arbol({ x, z, c }: { x: number; z: number; c: string }) {
 function Hongo({ x, z }: { x: number; z: number }) {
   return (
     <group position={[x, PISO, z]}>
-      <mesh position={[0, 0.09, 0]}><cylinderGeometry args={[0.04, 0.05, 0.18, 6]} /><meshStandardMaterial color="#FFF4E0" /></mesh>
+      <mesh position={[0, 0.09, 0]}><cylinderGeometry args={[0.04, 0.05, 0.18, 6]} /><meshStandardMaterial color="#EFE3C6" /></mesh>
       <mesh position={[0, 0.18, 0]} castShadow><sphereGeometry args={[0.13, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color={COLOR_PALO.flor} /></mesh>
     </group>
   );
@@ -142,7 +143,7 @@ function Suelo({ z, d0, d1, color, alto = 0.05 }: { z: number; d0: number; d1: n
     const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: alto, bevelEnabled: false });
     g.rotateX(-Math.PI / 2); return g;
   }, [z, d0, d1, alto]);
-  return <mesh geometry={geo} position={[0, PISO - 0.01, 0]} receiveShadow><meshStandardMaterial color={color} roughness={0.9} /></mesh>;
+  return <mesh geometry={geo} position={[0, PISO - 0.01, 0]} receiveShadow><meshStandardMaterial color={color} roughness={0.95} bumpMap={granoPapel()} bumpScale={1.2} /></mesh>;
 }
 
 export function Paisaje() {
@@ -172,7 +173,7 @@ export function Paisaje() {
       <Suelo z={3} d0={0.1} d1={2.0} color="#6B9E6F" />
       {(() => { const s = P(3, 0.5, 1.5); return <Arbol x={s.x} z={s.z} c="#D9879D" />; })()}
       {(() => { const s = P(3, 0.12, 1.4); return <Arbol x={s.x} z={s.z} c="#6FAE7B" />; })()}
-      {Array.from({ length: 22 }, (_, i) => { const u = 0.04 + (i / 22) * 0.92 + azar(i) * 0.03; const d = 0.5 + azar(i + 9) * 1.2; const s = P(3, u, d); const c = [COLOR_PALO.flor, '#D9879D', COLOR_PALO.sol, '#fff', '#9A85C9'][i % 5]; return <Flor key={i} x={s.x} z={s.z} c={c} h={0.28 + azar(i + 4) * 0.2} />; })}
+      {Array.from({ length: 22 }, (_, i) => { const u = 0.04 + (i / 22) * 0.92 + azar(i) * 0.03; const d = 0.5 + azar(i + 9) * 1.2; const s = P(3, u, d); const c = [COLOR_PALO.flor, '#D9879D', COLOR_PALO.sol, '#F1E7CF', '#9A85C9'][i % 5]; return <Flor key={i} x={s.x} z={s.z} c={c} h={0.28 + azar(i + 4) * 0.2} />; })}
       {[0.3, 0.8].map((u, i) => { const s = P(3, u, 0.55); return <Hongo key={i} x={s.x} z={s.z} />; })}
     </group>
   );

@@ -30,6 +30,8 @@ button:focus-visible, summary:focus-visible { outline:3px solid var(--sol); outl
 .logo { position:relative; margin:0; font:900 clamp(56px, 17vw, 140px)/1 Fraunces, sans-serif; letter-spacing:-.02em; color:var(--tinta); }
 .lema { position:relative; margin:0 0 18px; font:700 clamp(16px, 4.4vw, 22px) Figtree, sans-serif; }
 .acciones { position:relative; display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+.version { margin:6px 0 0; font-size:13px; font-weight:700; letter-spacing:.04em; opacity:.75; text-align:center; }
+.pantalla.inicio .version { color:var(--tinta); }
 .pie { position:relative; margin:8px 0 0; font-size:14px; background:var(--tinta); color:#fff; padding:6px 16px; border-radius:999px; }
 .pantalla.preparar { background:var(--menta); }
 .pantalla h2 { margin:0; font:800 clamp(22px, 6vw, 32px) Fraunces, sans-serif; }

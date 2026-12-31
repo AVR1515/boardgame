@@ -1,8 +1,13 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+
+// La versión sale de package.json (un solo lugar) y se escribe en la app al compilar.
+const version = (JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }).version;
 
 export default defineConfig({
+  define: { __VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
     VitePWA({
