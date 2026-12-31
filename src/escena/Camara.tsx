@@ -27,7 +27,7 @@ export function Camara() {
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
     const vertical = size.width / size.height < 0.85;
-    cam.setViewOffset(size.width, size.height, 0, Math.round(size.height * (vertical ? 0.16 : 0.07)), size.width, size.height);
+    cam.setViewOffset(size.width, size.height, 0, Math.round(size.height * (vertical ? 0.16 : size.height >= 700 ? 0.13 : 0.07)), size.width, size.height);
     cam.updateProjectionMatrix();
     return () => { cam.clearViewOffset(); cam.updateProjectionMatrix(); };
   }, [camera, size.width, size.height]);
@@ -47,7 +47,9 @@ export function Camara() {
     const cam = camera as THREE.PerspectiveCamera;
     const aspecto = size.width / size.height;
     const tg = Math.tan((cam.fov * Math.PI) / 360);
-    return Math.max(14.8 / (tg * aspecto), 13.2 / tg) * 1.04;
+    // En pantallas bajas (computadora, tablet horizontal) los controles ocupan buena parte del alto: el tablero debe caber en lo que queda.
+    const libre = THREE.MathUtils.clamp((size.height - 300) / size.height, 0.6, 1);
+    return Math.max(14.8 / (tg * aspecto), 13.2 / (tg * libre)) * 1.04;
   };
 
   useFrame((state, dt) => {

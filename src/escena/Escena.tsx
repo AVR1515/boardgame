@@ -1,7 +1,9 @@
 // Escena 3D completa: mar, isla, tablero, rosa, fichas, luces y cámara.
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { matMesa } from './materiales.ts';
 import { Tablero } from './Tablero.tsx';
 import { Rosa, Zonas } from './Rosa.tsx';
 import { Fichas } from './Fichas.tsx';
@@ -11,35 +13,32 @@ import { Efectos } from './Efectos.tsx';
 import { Camara } from './Camara.tsx';
 import { avanzar } from '../director/tiempo.ts';
 import { MENTA } from './colores.ts';
+import type { Calidad } from '../ajustes.ts';
 
 function Reloj() {
   useFrame((_, dt) => avanzar(dt));
   return null;
 }
 
-/** Mar tranquilo: plano grande con ondas suaves que se expanden alrededor de la isla. */
-function Mar() {
-  const anillos = useRef<THREE.Mesh[]>([]);
-  useFrame((s) => {
-    anillos.current.forEach((m, i) => {
-      const u = ((s.clock.elapsedTime * 0.07 + i / 3) % 1);
-      m.scale.setScalar(1 + u * 0.55);
-      (m.material as THREE.MeshBasicMaterial).opacity = 0.5 * Math.sin(u * Math.PI);
-    });
-  });
+/** La mesa de madera sobre la que descansa el tablero. */
+function MesaMadera() {
+  const mat = useMemo(() => matMesa(), []);
   return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow><circleGeometry args={[900, 48]} /><meshStandardMaterial color="#58B6D2" roughness={0.35} /></mesh>
-      {[0, 1, 2].map((i) => (
-        <mesh key={i} ref={(m) => { if (m) anillos.current[i] = m; }} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]}>
-          <ringGeometry args={[15.2, 15.6, 96]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.3} depthWrite={false} />
-        </mesh>
-      ))}
-    </group>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow material={mat}><planeGeometry args={[260, 260]} /></mesh>
   );
 }
 
-import type { Calidad } from '../ajustes.ts';
+/** Reflejos suaves de una habitación (sin descargar nada): da brillo creíble al latón y al barniz. */
+function Ambiente() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env; scene.environmentIntensity = 0.55;
+    return () => { scene.environment = null; env.dispose(); pmrem.dispose(); };
+  }, [gl, scene]);
+  return null;
+}
 
 /** Cuenta los cuadros por segundo; si van muy lentos durante un rato seguido, avisa para bajar la calidad. */
 function Medidor({ activo, alLento }: { activo: boolean; alLento: () => void }) {
@@ -63,19 +62,20 @@ export function Escena({ np, viajeros, calidad = 'alta', medir = false, alLento 
   return (
     <Canvas
       shadows={calidad === 'baja' ? false : 'soft'}
-      flat
       dpr={calidad === 'baja' ? [1, 1] : calidad === 'media' ? [1, 1.5] : [1, 2]}
       camera={{ fov: 38, position: [0, 34, 40], near: 0.5, far: 900 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
+      onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0; }}
       style={{ position: 'absolute', inset: 0, touchAction: 'none' }}
     >
       <color attach="background" args={[MENTA]} />
-      <fog attach="fog" args={[MENTA, 110, 420]} />
-      <hemisphereLight args={['#D8F0FF', '#F3E2AE', 1.35]} />
+      <fog attach="fog" args={[MENTA, 90, 230]} />
+      <hemisphereLight args={['#FFF1DA', '#6B4A2B', 0.55]} />
+      <Ambiente />
       <directionalLight
         position={[-14, 26, 16]}
-        intensity={2.3}
-        color="#FFE3B3"
+        intensity={2.6}
+        color="#FFE2B0"
         castShadow
         shadow-mapSize={calidad === 'alta' ? [2048, 2048] : [1024, 1024]}
         shadow-camera-left={-18} shadow-camera-right={18} shadow-camera-top={18} shadow-camera-bottom={-18}
@@ -84,7 +84,7 @@ export function Escena({ np, viajeros, calidad = 'alta', medir = false, alLento 
       />
       <Reloj />
       {alLento && <Medidor activo={medir} alLento={alLento} />}
-      <Mar />
+      <MesaMadera />
       <Tablero />
       <Rosa />
       <Zonas />

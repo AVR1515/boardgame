@@ -22,7 +22,7 @@ function Palmera({ x, z, h = 1.9, giro = 0 }: { x: number; z: number; h?: number
       <group position={[0.27, h - 0.02, 0]}>
         {[0, 1, 2, 3, 4].map((i) => (
           <mesh key={i} position={[0, 0, 0]} rotation={[0, (i / 5) * Math.PI * 2, 0.9]} castShadow>
-            <coneGeometry args={[0.13, 0.9, 4]} /><meshStandardMaterial color="#37B679" roughness={0.6} />
+            <coneGeometry args={[0.13, 0.9, 4]} /><meshStandardMaterial color="#4B8A5A" roughness={0.6} />
           </mesh>
         ))}
         <mesh position={[0, -0.08, 0.1]} castShadow><sphereGeometry args={[0.1, 8, 6]} /><meshStandardMaterial color="#8A5A2B" /></mesh>
@@ -41,7 +41,7 @@ function Sombrilla({ x, z, giro = 0 }: { x: number; z: number; giro?: number }) 
   );
 }
 function Concha({ x, z, s = 1 }: { x: number; z: number; s?: number }) {
-  return <mesh position={[x, PISO + 0.03, z]} scale={s} rotation={[-0.5, azar(x), 0]} castShadow><sphereGeometry args={[0.09, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#FFC9D6" roughness={0.4} /></mesh>;
+  return <mesh position={[x, PISO + 0.03, z]} scale={s} rotation={[-0.5, azar(x), 0]} castShadow><sphereGeometry args={[0.09, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#E5B4BD" roughness={0.4} /></mesh>;
 }
 
 function Muelle({ x, z, yaw }: { x: number; z: number; yaw: number }) {
@@ -81,7 +81,7 @@ function Boya({ x, z }: { x: number; z: number }) {
 function Pico({ x, z, h, r, nieve = 0.38 }: { x: number; z: number; h: number; r: number; nieve?: number }) {
   return (
     <group position={[x, PISO - 0.05, z]}>
-      <mesh position={[0, h / 2, 0]} castShadow><coneGeometry args={[r, h, 6]} /><meshStandardMaterial color="#6E8F7C" roughness={0.85} flatShading /></mesh>
+      <mesh position={[0, h / 2, 0]} castShadow><coneGeometry args={[r, h, 6]} /><meshStandardMaterial color="#6C8678" roughness={0.85} flatShading /></mesh>
       <mesh position={[0, h * (1 - nieve / 2) + 0.005, 0]} castShadow><coneGeometry args={[r * nieve * 1.04, h * nieve, 6]} /><meshStandardMaterial color="#fff" roughness={0.6} flatShading /></mesh>
     </group>
   );
@@ -90,7 +90,7 @@ function Pino({ x, z, h = 0.9 }: { x: number; z: number; h?: number }) {
   return (
     <group position={[x, PISO, z]}>
       <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.04, 0.05, 0.24, 6]} /><meshStandardMaterial color="#8A5A2B" /></mesh>
-      {[0, 1, 2].map((i) => <mesh key={i} position={[0, 0.25 + i * h * 0.22, 0]} castShadow><coneGeometry args={[0.3 - i * 0.07, h * 0.4, 7]} /><meshStandardMaterial color="#2E8B57" roughness={0.7} flatShading /></mesh>)}
+      {[0, 1, 2].map((i) => <mesh key={i} position={[0, 0.25 + i * h * 0.22, 0]} castShadow><coneGeometry args={[0.3 - i * 0.07, h * 0.4, 7]} /><meshStandardMaterial color="#3F7447" roughness={0.7} flatShading /></mesh>)}
       <mesh position={[0, 0.25 + 2 * h * 0.22 + h * 0.18, 0]}><coneGeometry args={[0.11, h * 0.18, 7]} /><meshStandardMaterial color="#fff" /></mesh>
     </group>
   );
@@ -109,7 +109,7 @@ function Muneco({ x, z }: { x: number; z: number }) {
 function Flor({ x, z, c, h = 0.38 }: { x: number; z: number; c: string; h?: number }) {
   return (
     <group position={[x, PISO, z]}>
-      <mesh position={[0, h / 2, 0]}><cylinderGeometry args={[0.012, 0.016, h, 5]} /><meshStandardMaterial color="#2E8B57" /></mesh>
+      <mesh position={[0, h / 2, 0]}><cylinderGeometry args={[0.012, 0.016, h, 5]} /><meshStandardMaterial color="#3F7447" /></mesh>
       {[0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2; return <mesh key={i} position={[Math.cos(a) * 0.075, h, Math.sin(a) * 0.075]}><sphereGeometry args={[0.062, 8, 6]} /><meshStandardMaterial color={c} roughness={0.5} /></mesh>; })}
       <mesh position={[0, h + 0.01, 0]}><sphereGeometry args={[0.045, 8, 6]} /><meshStandardMaterial color="#FFE08A" /></mesh>
     </group>
@@ -150,29 +150,29 @@ export function Paisaje() {
   return (
     <group>
       {/* Norte · playa y sol */}
-      <Suelo z={0} d0={0.1} d1={2.2} color="#F6DD9A" />
+      <Suelo z={0} d0={0.1} d1={2.2} color="#D9C38A" />
       {[[0.1, 1.15, 1.9], [0.45, 1.5, 2.1], [0.85, 1.2, 1.8]].map(([u, d, h], i) => { const s = P(0, u, d); return <Palmera key={i} x={s.x} z={s.z} h={h} giro={s.yaw + i} />; })}
       {[0.28, 0.68].map((u, i) => { const s = P(0, u, 1.35); return <Sombrilla key={i} x={s.x} z={s.z} giro={i * 2} />; })}
       {[[0.15, 0.7], [0.38, 0.55], [0.58, 0.8], [0.78, 0.6], [0.95, 0.75]].map(([u, d], i) => { const s = P(0, u, d); return <Concha key={i} x={s.x} z={s.z} s={0.8 + azar(i) * 0.6} />; })}
 
       {/* Este · muelle y olas */}
-      <Suelo z={1} d0={0.1} d1={1.0} color="#B9D9A6" />
+      <Suelo z={1} d0={0.1} d1={1.0} color="#9DB88C" />
       {(() => { const s = P(1, 0.35, 0.8); return <Muelle x={s.x} z={s.z} yaw={s.yaw} />; })()}
       {(() => { const s = P(1, 0.7, 3.6); return <Barquito x={s.x} z={s.z} yaw={s.yaw + 1.3} />; })()}
       {(() => { const s = P(1, 0.12, 3.0); return <Boya x={s.x} z={s.z} />; })()}
       {(() => { const s = P(1, 0.95, 2.4); return <Boya x={s.x} z={s.z} />; })()}
 
       {/* Sur · montes con nieve */}
-      <Suelo z={2} d0={0.1} d1={1.6} color="#A9D9B8" />
+      <Suelo z={2} d0={0.1} d1={1.6} color="#8FB39A" />
       {[[0.15, 1.2, 1.9, 0.75], [0.55, 1.3, 2.4, 0.95], [0.88, 1.15, 1.6, 0.65]].map(([u, d, h, r], i) => { const s = P(2, u, d); return <Pico key={i} x={s.x} z={s.z} h={h} r={r} />; })}
       {[[0.33, 0.95], [0.72, 0.9], [0.42, 1.55], [0.98, 0.6]].map(([u, d], i) => { const s = P(2, u, d); return <Pino key={i} x={s.x} z={s.z} h={0.75 + azar(i + 3) * 0.3} />; })}
       {(() => { const s = P(2, 0.05, 0.75); return <Muneco x={s.x} z={s.z} />; })()}
 
       {/* Oeste · jardín de flores */}
-      <Suelo z={3} d0={0.1} d1={2.0} color="#7FD08F" />
-      {(() => { const s = P(3, 0.5, 1.5); return <Arbol x={s.x} z={s.z} c="#FF9DBB" />; })()}
-      {(() => { const s = P(3, 0.12, 1.4); return <Arbol x={s.x} z={s.z} c="#7BD88F" />; })()}
-      {Array.from({ length: 22 }, (_, i) => { const u = 0.04 + (i / 22) * 0.92 + azar(i) * 0.03; const d = 0.5 + azar(i + 9) * 1.2; const s = P(3, u, d); const c = [COLOR_PALO.flor, '#FF9DBB', COLOR_PALO.sol, '#fff', '#A98BFF'][i % 5]; return <Flor key={i} x={s.x} z={s.z} c={c} h={0.28 + azar(i + 4) * 0.2} />; })}
+      <Suelo z={3} d0={0.1} d1={2.0} color="#6B9E6F" />
+      {(() => { const s = P(3, 0.5, 1.5); return <Arbol x={s.x} z={s.z} c="#D9879D" />; })()}
+      {(() => { const s = P(3, 0.12, 1.4); return <Arbol x={s.x} z={s.z} c="#6FAE7B" />; })()}
+      {Array.from({ length: 22 }, (_, i) => { const u = 0.04 + (i / 22) * 0.92 + azar(i) * 0.03; const d = 0.5 + azar(i + 9) * 1.2; const s = P(3, u, d); const c = [COLOR_PALO.flor, '#D9879D', COLOR_PALO.sol, '#fff', '#9A85C9'][i % 5]; return <Flor key={i} x={s.x} z={s.z} c={c} h={0.28 + azar(i + 4) * 0.2} />; })}
       {[0.3, 0.8].map((u, i) => { const s = P(3, u, 0.55); return <Hongo key={i} x={s.x} z={s.z} />; })}
     </group>
   );

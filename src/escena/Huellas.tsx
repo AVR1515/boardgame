@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { Carta } from '../motor/index.ts';
 import { mundo } from './mundo.ts';
-import { texturaCarta } from './texturas.ts';
+import { texturaCartaArte } from './cartaArte.ts';
 import { centroCasilla } from './geometria.ts';
 import { Y_SUPERIOR } from './Tablero.tsx';
 import { anima, entrada, mezcla, salida } from '../director/tiempo.ts';
@@ -13,7 +13,7 @@ const ANCHO = 0.8, ALTO = 1.12;
 
 function crearCarta(carta: Carta): THREE.Mesh {
   const lado = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 });
-  const cara = new THREE.MeshStandardMaterial({ map: texturaCarta(carta), roughness: 0.5 });
+  const cara = new THREE.MeshStandardMaterial({ map: texturaCartaArte(carta), roughness: 0.7 });
   const g = new THREE.BoxGeometry(ANCHO, 0.05, ALTO);
   const m = new THREE.Mesh(g, [lado, lado, cara, lado, lado, lado]);
   m.castShadow = true; m.receiveShadow = true;

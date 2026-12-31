@@ -5,13 +5,13 @@ import type { Emocion, Viajero } from '../viajero.ts';
 const TINTA = '#17233F';
 
 export function crearCoqui(color: string): Viajero {
-  const piel = new THREE.MeshStandardMaterial({ color, roughness: 0.55 });
-  const vientre = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.55), roughness: 0.6 });
-  const blanco = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 });
-  const tinta = new THREE.MeshStandardMaterial({ color: TINTA, roughness: 0.4 });
-  const paja = new THREE.MeshStandardMaterial({ color: '#E8B04A', roughness: 0.8 });
-  const cuero = new THREE.MeshStandardMaterial({ color: '#A8581C', roughness: 0.8 });
-  const lagrima = new THREE.MeshStandardMaterial({ color: '#7FC4FF', roughness: 0.2, transparent: true, opacity: 0.9 });
+  const piel = new THREE.MeshPhysicalMaterial({ clearcoat: 0.3, clearcoatRoughness: 0.45, color, roughness: 0.55 });
+  const vientre = new THREE.MeshPhysicalMaterial({ clearcoat: 0.3, clearcoatRoughness: 0.45, color: new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.55), roughness: 0.6 });
+  const blanco = new THREE.MeshPhysicalMaterial({ clearcoat: 0.3, clearcoatRoughness: 0.45, color: '#ffffff', roughness: 0.3 });
+  const tinta = new THREE.MeshPhysicalMaterial({ clearcoat: 0.3, clearcoatRoughness: 0.45, color: TINTA, roughness: 0.4 });
+  const paja = new THREE.MeshPhysicalMaterial({ clearcoat: 0.3, clearcoatRoughness: 0.45, color: '#E8B04A', roughness: 0.8 });
+  const cuero = new THREE.MeshPhysicalMaterial({ clearcoat: 0.3, clearcoatRoughness: 0.45, color: '#A8581C', roughness: 0.8 });
+  const lagrima = new THREE.MeshPhysicalMaterial({ clearcoat: 0.3, clearcoatRoughness: 0.45, color: '#7FC4FF', roughness: 0.2, transparent: true, opacity: 0.9 });
   const geos: THREE.BufferGeometry[] = [];
   const mats = [piel, vientre, blanco, tinta, paja, cuero, lagrima];
 

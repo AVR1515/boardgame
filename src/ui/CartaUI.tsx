@@ -1,6 +1,6 @@
 import type { Carta } from '../motor/index.ts';
 import { NOMBRE_GIRO, NOMBRE_PALO, esGiro } from '../motor/index.ts';
-import { SimboloGiro, SimboloPalo } from './Simbolos.tsx';
+import { urlCara, urlDorso } from '../escena/cartaArte.ts';
 
 export function nombreCartaCompleto(c: Carta): string {
   return esGiro(c) ? `Giro: ${NOMBRE_GIRO[c.g]}` : `${c.n} de ${NOMBRE_PALO[c.k]}`;
@@ -9,30 +9,17 @@ export function nombreCartaCompleto(c: Carta): string {
 interface Props {
   carta: Carta | null; // null = dorso
   manda?: boolean; // es del palo que manda
-  casa?: boolean; // vale 3 más en mi zona
+  casa?: boolean; // vale 3 más en tu zona
   pequena?: boolean;
   etiqueta?: string;
 }
 
-/** Cara o dorso de una carta. No es un botón: se envuelve en uno cuando hace falta. */
+/** Cara o dorso de una carta impresa (la imagen se dibuja en `escena/cartaArte.ts`). No es un botón: se envuelve en uno cuando hace falta. */
 export function CartaUI({ carta, manda, casa, pequena, etiqueta }: Props) {
-  if (!carta) return <div className={`carta dorso ${pequena ? 'peq' : ''}`} role="img" aria-label="Carta boca abajo" />;
-  const giro = esGiro(carta);
+  if (!carta) return <div className={`carta dorso ${pequena ? 'peq' : ''}`} role="img" aria-label="Carta boca abajo"><img src={urlDorso()} alt="" draggable={false} /></div>;
   return (
-    <div className={`carta ${giro ? 'giro' : carta.k} ${pequena ? 'peq' : ''} ${manda ? 'manda' : ''}`}>
-      {giro ? (
-        <>
-          <span className="tag">Giro</span>
-          <SimboloGiro giro={carta.g} className="simb" />
-          <span className="nom">{NOMBRE_GIRO[carta.g]}</span>
-        </>
-      ) : (
-        <>
-          <span className={`num ${carta.n === 6 || carta.n === 9 ? 'sub' : ''}`}>{carta.n}</span>
-          <SimboloPalo palo={carta.k} className="simb" />
-          <span className="nom">{NOMBRE_PALO[carta.k]}</span>
-        </>
-      )}
+    <div className={`carta ${esGiro(carta) ? 'giro' : carta.k} ${pequena ? 'peq' : ''} ${manda ? 'manda' : ''}`}>
+      <img src={urlCara(carta)} alt="" draggable={false} />
       {(manda || casa) && (
         <span className="marcas">
           {manda && <span className="marca manda-m" title="Es del palo que manda">Manda</span>}

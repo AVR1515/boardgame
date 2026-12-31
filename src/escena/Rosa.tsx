@@ -6,6 +6,8 @@ import type { Palo } from '../motor/index.ts';
 import { Y_CENTRO } from './Tablero.tsx';
 import { COLOR_PALO, TINTA } from './colores.ts';
 import { texturaCentro, texturaPunta } from './texturas.ts';
+import { matCanto, matImpreso, matLacado, matLaton, matMadera } from './materiales.ts';
+import { PAPEL, ROBLE } from './colores.ts';
 import { ANCHO_RUTA, puntoEn, sInicioCasilla } from './geometria.ts';
 import { anima, mezcla, rebote, suave } from '../director/tiempo.ts';
 import { sonidos } from '../director/sonido.ts';
@@ -25,6 +27,7 @@ export function Rosa() {
   const angulo = useRef(0);
   const cuartos = useRef(0);
 
+  const mats = useMemo(() => ({ base: matMadera(ROBLE, 1, [1, 1]), papel: matImpreso(PAPEL), canto: matCanto(), laton: matLaton(), puntas: PALOS.map((k) => matLacado(COLOR_PALO[k])), cap: matLacado(TINTA) }), []);
   const geoPunta = useMemo(() => {
     const g = new THREE.ExtrudeGeometry(formaPunta(), { depth: 0.4, bevelEnabled: true, bevelSize: 0.1, bevelThickness: 0.08, bevelSegments: 2 });
     g.rotateX(-Math.PI / 2); return g;
@@ -61,13 +64,14 @@ export function Rosa() {
   const y = Y_CENTRO;
   return (
     <group position={[0, y, 0]}>
-      <mesh receiveShadow castShadow position={[0, 0.06, 0]}><cylinderGeometry args={[7.1, 7.3, 0.12, 64]} /><meshStandardMaterial color="#CFEDE8" roughness={0.8} /></mesh>
-      <mesh position={[0, 0.13, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[6.1, 0.05, 8, 96]} /><meshStandardMaterial color="#9CCFC6" /></mesh>
+      <mesh receiveShadow castShadow position={[0, 0.06, 0]} material={[mats.papel, mats.papel, mats.base]}><cylinderGeometry args={[7.1, 7.3, 0.12, 96]} /></mesh>
+      <mesh position={[0, 0.13, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.laton}><torusGeometry args={[6.1, 0.05, 8, 128]} /></mesh>
+      <mesh position={[0, 0.125, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.laton}><torusGeometry args={[7.0, 0.04, 8, 128]} /></mesh>
       <group ref={todo}>
         <group ref={giro} position={[0, 0.12, 0]}>
           {PALOS.map((k, i) => (
             <group key={k} rotation={[0, -i * (Math.PI / 2), 0]}>
-              <mesh geometry={geoPunta} castShadow receiveShadow><meshStandardMaterial color={COLOR_PALO[k]} roughness={0.45} /></mesh>
+              <mesh geometry={geoPunta} castShadow receiveShadow material={mats.puntas[i]} />
               <mesh position={[0, 0.5, 3.8]} rotation={[-Math.PI / 2, 0, 0]}>
                 <planeGeometry args={[1.5, 1.5]} /><meshStandardMaterial map={texturaPunta(k)} transparent roughness={0.5} polygonOffset polygonOffsetFactor={-2} />
               </mesh>
@@ -75,11 +79,12 @@ export function Rosa() {
           ))}
           {/* Marcas giratorias del borde (se ve el giro aunque las puntas sean simétricas) */}
           {Array.from({ length: 16 }, (_, k) => (
-            <mesh key={k} position={[Math.sin((k / 16) * Math.PI * 2) * 6.1, 0.1, -Math.cos((k / 16) * Math.PI * 2) * 6.1]}><sphereGeometry args={[k % 4 === 0 ? 0.16 : 0.08, 8, 6]} /><meshStandardMaterial color={k % 4 === 0 ? TINTA : '#7DB5AC'} /></mesh>
+            <mesh key={k} position={[Math.sin((k / 16) * Math.PI * 2) * 6.1, 0.1, -Math.cos((k / 16) * Math.PI * 2) * 6.1]}><sphereGeometry args={[k % 4 === 0 ? 0.16 : 0.08, 8, 6]} /><meshStandardMaterial color={k % 4 === 0 ? '#C9A24A' : '#8A7A55'} metalness={0.8} roughness={0.35} /></mesh>
           ))}
         </group>
-        <mesh position={[0, 0.65, 0]} castShadow><cylinderGeometry args={[2.1, 2.3, 0.8, 48]} /><meshStandardMaterial color={TINTA} roughness={0.35} /></mesh>
-        <mesh position={[0, 1.06, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[2.0, 48]} /><meshStandardMaterial map={texturaCentro()} transparent roughness={0.4} /></mesh>
+        <mesh position={[0, 0.65, 0]} castShadow material={mats.laton}><cylinderGeometry args={[2.1, 2.3, 0.8, 64]} /></mesh>
+        <mesh position={[0, 1.04, 0]} castShadow material={mats.cap}><cylinderGeometry args={[1.85, 1.9, 0.06, 64]} /></mesh>
+        <mesh position={[0, 1.075, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[1.85, 64]} /><meshStandardMaterial map={texturaCentro()} transparent roughness={0.45} metalness={0.2} /></mesh>
       </group>
     </group>
   );

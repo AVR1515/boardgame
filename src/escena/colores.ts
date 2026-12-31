@@ -1,10 +1,16 @@
 import type { Palo, TipoCasilla } from '../motor/index.ts';
 
-export const COLOR_PALO: Record<Palo, string> = { sol: '#FFC42E', mar: '#1D4FC4', monte: '#37B679', flor: '#D43B4C' };
-export const TINTA = '#17233F';
-export const MENTA = '#BFE6E0';
-export const CENTRO = '#E4F5F1';
-export const ESPECIAL = '#34466F';
-export const COLOR_CASILLA = (t: TipoCasilla): string => (t === 'salida' ? '#FFFFFF' : t === 'atajo' || t === 'duelo' || t === 'adivina' ? ESPECIAL : COLOR_PALO[t]);
-/** Colores de los jugadores (violeta, crema, naranja, tinta, rosa, turquesa). */
-export const COLOR_JUGADOR = ['#7B3FE4', '#F4F1E8', '#FF8A00', '#2B3A66', '#FF5FA2', '#00B7C7'];
+export const COLOR_PALO: Record<Palo, string> = { sol: '#E3A72B', mar: '#2B5797', monte: '#3F7F52', flor: '#B8323E' };
+export const TINTA = '#1F2330';
+export const MENTA = '#2A1D15';
+export const CENTRO = '#F1E7CF';
+export const ESPECIAL = '#3A4666';
+export const COLOR_CASILLA = (t: TipoCasilla): string => (t === 'salida' ? '#F4ECD8' : t === 'atajo' || t === 'duelo' || t === 'adivina' ? ESPECIAL : COLOR_PALO[t]);
+/** Colores de los jugadores, como figuras pintadas a mano: violeta, marfil, naranja, azul noche, rosa antiguo y turquesa. */
+export const COLOR_JUGADOR = ['#6B4A9E', '#E8DFC8', '#D9782A', '#2B3A66', '#C9577F', '#2A8E96'];
+/** Tintas y materiales físicos. */
+export const PAPEL = '#F1E7CF';
+export const CARTON = '#C9A66B';
+export const NOGAL = '#5A3A22';
+export const ROBLE = '#A8763F';
+export const LATON = '#C9A24A';

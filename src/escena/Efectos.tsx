@@ -81,7 +81,7 @@ export function Efectos() {
       async podio(ranking) {
         quitarPodio(); cajas.length = 0;
         const g = new THREE.Group(); g.position.set(0, BASE, 0); podio = g; r.add(g);
-        const mats = [COLOR_PALO.sol, '#E4E8F0', '#D9985A'].map((c) => geo(new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 })));
+        const mats = [['#C9A24A', 0.95, 0.3], ['#C9CDD3', 0.9, 0.32], ['#B5763B', 0.85, 0.38]].map(([c, m, r]) => geo(new THREE.MeshStandardMaterial({ color: c as string, metalness: m as number, roughness: r as number })));
         const cajaGeo = geo(new THREE.BoxGeometry(1.3, 1, 1.3));
         ALTURAS.forEach((h, i) => {
           const m = new THREE.Mesh(cajaGeo, mats[i]); m.castShadow = true; m.receiveShadow = true;

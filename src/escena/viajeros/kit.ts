@@ -7,7 +7,7 @@ export const TINTA = '#17233F';
 export function kit() {
   const geos: THREE.BufferGeometry[] = [];
   const mats: THREE.Material[] = [];
-  const mat = (color: string, rough = 0.55, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => { const m = new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra }); mats.push(m); return m; };
+  const mat = (color: string, rough = 0.55, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => { const m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.3, clearcoatRoughness: 0.45, ...extra } as THREE.MeshPhysicalMaterialParameters); mats.push(m); return m; };
   const mesh = (g: THREE.BufferGeometry, m: THREE.Material) => { geos.push(g); const x = new THREE.Mesh(g, m); x.castShadow = true; return x; };
   const esfera = (r: number, m: THREE.Material, sx = 1, sy = 1, sz = 1, seg = 18) => { const x = mesh(new THREE.SphereGeometry(r, seg, Math.max(8, seg >> 1)), m); x.scale.set(sx, sy, sz); return x; };
   const cilindro = (rt: number, rb: number, h: number, m: THREE.Material, seg = 10) => mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
