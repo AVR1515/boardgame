@@ -9,6 +9,7 @@ import { useAjustes } from '../ajustes.ts';
 import { reloj } from '../director/tiempo.ts';
 import { VIAJEROS } from '../escena/viajeros/index.ts';
 import { Reglas } from './Reglas.tsx';
+import { Avisos } from './Avisos.tsx';
 
 export function Inicio() {
   const [guardada] = useState(hayGuardado);
@@ -26,6 +27,7 @@ export function Inicio() {
           <button className="gran sec" onClick={() => poner({ panel: 'ajustes' })}>Ajustes</button>
         </div>
       </div>
+      <Avisos />
       <p className="pie">2 a 6 jugadores · sin dados</p>
     </main>
   );
@@ -84,10 +86,11 @@ export function PanelAjustes() {
       {fila('Música', a.musica, (v) => a.fijar({ musica: v }))}
       {fila('Vibración', a.vibrar, (v) => a.fijar({ vibrar: v }))}
       {fila('Animaciones rápidas', a.velocidad === 'rapida', (v) => a.fijar({ velocidad: v ? 'rapida' : 'normal' }))}
+      {fila('Ajustar la calidad sola', a.calidadAuto, (v) => a.fijar({ calidadAuto: v }))}
       <fieldset>
         <legend>Calidad gráfica</legend>
         <div className="seg ancha">{(['baja', 'media', 'alta'] as const).map((c) => <button key={c} className={a.calidad === c ? 'on' : ''} aria-pressed={a.calidad === c} onClick={() => a.fijar({ calidad: c })}>{c[0].toUpperCase() + c.slice(1)}</button>)}</div>
-        <p className="nota">Si el juego va lento en tu teléfono, prueba «Baja».</p>
+        <p className="nota">Con el ajuste automático, el juego baja la calidad solo si va lento.</p>
       </fieldset>
     </div>
   );
@@ -105,6 +108,7 @@ export function Pausa() {
           <button className="gran sec" onClick={() => poner({ panel: 'reglas' })}>Reglas</button>
           <button className="gran sec" onClick={() => { reloj.pausado = false; volverAlInicio(); }}>Salir al inicio</button>
         </div>
+        <Avisos />
         <p className="nota">Tu partida se guarda sola: puedes continuarla desde el inicio.</p>
       </div>
     </div>
@@ -118,7 +122,7 @@ export function Panel() {
     <div className="velo panel" role="dialog" aria-modal="true" aria-label={panel === 'reglas' ? 'Reglas' : 'Ajustes'}>
       <div className="hoja ancha">
         <h2>{panel === 'reglas' ? 'Cómo se juega' : 'Ajustes'}</h2>
-        <div className="scroll">{panel === 'reglas' ? <Reglas /> : <PanelAjustes />}</div>
+        <div className="scroll" tabIndex={0} role="region" aria-label={panel === 'reglas' ? 'Texto de las reglas' : 'Opciones'}>{panel === 'reglas' ? <Reglas /> : <PanelAjustes />}</div>
         <button className="gran prim" autoFocus onClick={() => poner({ panel: null })}>Cerrar</button>
       </div>
     </div>

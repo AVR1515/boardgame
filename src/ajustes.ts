@@ -4,8 +4,8 @@ export type Velocidad = 'normal' | 'rapida';
 export type Calidad = 'baja' | 'media' | 'alta';
 
 /** Lo que el jugador elige y se recuerda entre visitas. */
-export interface Preferencias { velocidad: Velocidad; sonido: boolean; musica: boolean; vibrar: boolean; calidad: Calidad }
-const POR_DEFECTO: Preferencias = { velocidad: 'normal', sonido: true, musica: true, vibrar: true, calidad: 'alta' };
+export interface Preferencias { velocidad: Velocidad; sonido: boolean; musica: boolean; vibrar: boolean; calidad: Calidad; /** Baja la calidad sola si el dispositivo va lento. */ calidadAuto: boolean }
+const POR_DEFECTO: Preferencias = { velocidad: 'normal', sonido: true, musica: true, vibrar: true, calidad: 'alta', calidadAuto: true };
 const CLAVE = 'rumbo-ajustes';
 
 function leerGuardadas(): Preferencias {
@@ -26,6 +26,6 @@ export const useAjustes = create<Ajustes>((set) => ({
 }));
 
 useAjustes.subscribe((s) => {
-  const { velocidad, sonido, musica, vibrar, calidad } = s;
-  try { localStorage.setItem(CLAVE, JSON.stringify({ velocidad, sonido, musica, vibrar, calidad })); } catch { /* sin almacenamiento */ }
+  const { velocidad, sonido, musica, vibrar, calidad, calidadAuto } = s;
+  try { localStorage.setItem(CLAVE, JSON.stringify({ velocidad, sonido, musica, vibrar, calidad, calidadAuto })); } catch { /* sin almacenamiento */ }
 });

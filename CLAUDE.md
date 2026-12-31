@@ -62,7 +62,13 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Guardado: `almacen.ts` guarda `{estado, config}` en `rumbo-partida` tras cada cambio del estado (se borra al terminar; el tutorial no guarda). `controlador.continuarPartida()` lo retoma y `director.restaurar()` coloca fichas, rosa y huellas sin animar. Se guarda justo cuando una persona tiene una decisión pendiente (los rivales ya contestaron).
 - Varias personas en un teléfono: `config.humanos` (asientos 0…humanos−1; el resto son rivales automáticos). `humanoActivo()` da a quién le toca; `Mano` muestra «Pásale el teléfono a…» y no pinta cartas hasta que esa persona confirma (`listo`). Con >1 humanos la historia usa `frase(…, null)` (nadie es «Tú»).
 - Tutorial: `ui/Tutor.tsx`; partida real de 2 contra un rival fácil, 5 avisos cortos (uno a la vez) controlados por `useJuego.tutorial`. Reglas: `ui/Reglas.tsx` (texto fiel a PROMPT §3). Pantallas emergentes `panel: 'reglas'|'ajustes'` (`Panel`).
-- Pendiente (fase 6): PWA/offline, instalación (aviso para iPhone), pantalla de carga, aviso de WebGL no disponible, rendimiento y calidad automática, accesibilidad a fondo.
+
+## Fase 6 (PWA, rendimiento, accesibilidad, publicación) — cómo está armado
+- `vite-plugin-pwa` (en `vite.config.ts`, `registerType: 'prompt'`): precachea todo (≈1.5 MB; la app completa pesa 1.6 MB / 565 KB comprimida) y funciona sin internet. `src/pwa.ts`: registro del service worker, `usePwa` (versión nueva, instalar), `esIosSinInstalar`, `webglDisponible`. `ui/Avisos.tsx` muestra versión nueva / instalar / cómo añadir en iPhone **solo en inicio y pausa**.
+- Iconos propios en `public/` (`icono.svg`, `iconos/*.png`, generados con Playwright desde el SVG). Pantalla de carga: HTML en `index.html` + `Cargando` (la escena 3D se carga perezosa con `lazy`).
+- Sin WebGL: `SinWebGL` explica el problema. Calidad automática: `Medidor` en `Escena.tsx` baja alta→media→baja si hay <28 cuadros/s durante dos ventanas de 3 s (se puede apagar en Ajustes; nunca sube sola).
+- Accesibilidad: `axe-core` (WCAG A/AA + buenas prácticas) sin violaciones en inicio, ajustes, reglas, preparar, partida, mesa y pausa.
+- Publicación: `PUBLICAR.md` y `.github/workflows/publicar.yml` (GitHub Pages al actualizar `main`).
 
 ## Fase futura (pedida por el usuario): rediseño realista
 - Después de la fase 6, rediseñar el aspecto: tablero que parezca **real** (materiales físicos, luz y sombras creíbles, cartas muy detalladas), con vistas a una **versión física** del juego. Referencia de sensación: Monopoly en tableta/iPhone, **sin copiar su identidad**. Dejar de usar colores planos «digitales». Detalle en `PROMPT.md` §12, fase 7. No empezar sin acordar el alcance.

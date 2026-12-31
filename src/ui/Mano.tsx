@@ -95,7 +95,7 @@ export function Mano() {
           )}
         </div>
       )}
-      <div className={`mano ${eligeCarta ? 'activa' : 'inactiva'}`} role="list">
+      <div className={`mano ${eligeCarta ? 'activa' : 'inactiva'}`} role="group" aria-label="Cartas de tu mano">
         {!sinCartas && !cubierta && mano.map((c, x) => {
           const manda = esNumero(c) && c.k === rumbo;
           const casa = esNumero(c) && c.k === miZonaPalo;
@@ -103,7 +103,6 @@ export function Mano() {
           return (
             <button
               key={c.id}
-              role="listitem"
               className={`slot ${sel === x ? 'sel' : ''} ${vuela === x ? 'vuela' : ''}`}
               style={{ animationDelay: `${x * 70}ms` }}
               disabled={!eligeCarta}

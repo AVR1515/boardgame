@@ -41,7 +41,24 @@ function Mar() {
 
 import type { Calidad } from '../ajustes.ts';
 
-export function Escena({ np, viajeros, calidad = 'alta' }: { np: number; viajeros?: number[]; calidad?: Calidad }) {
+/** Cuenta los cuadros por segundo; si van muy lentos durante un rato seguido, avisa para bajar la calidad. */
+function Medidor({ activo, alLento }: { activo: boolean; alLento: () => void }) {
+  const m = useRef({ t: 0, n: 0, malos: 0, calentar: 4 });
+  useFrame((_, dt) => {
+    const r = m.current;
+    if (!activo || document.visibilityState !== 'visible' || dt > 0.5) { r.t = 0; r.n = 0; return; }
+    r.t += dt; r.n++;
+    if (r.t < 3) return;
+    const fps = r.n / r.t;
+    r.t = 0; r.n = 0;
+    if (r.calentar > 0) { r.calentar -= 3; return; } // los primeros segundos incluyen la carga de piezas
+    r.malos = fps < 28 ? r.malos + 1 : 0;
+    if (r.malos >= 2) { r.malos = 0; r.calentar = 6; alLento(); }
+  });
+  return null;
+}
+
+export function Escena({ np, viajeros, calidad = 'alta', medir = false, alLento }: { np: number; viajeros?: number[]; calidad?: Calidad; medir?: boolean; alLento?: () => void }) {
   useEffect(() => { document.body.style.background = MENTA; }, []);
   return (
     <Canvas
@@ -66,6 +83,7 @@ export function Escena({ np, viajeros, calidad = 'alta' }: { np: number; viajero
         shadow-bias={-0.0004} shadow-normalBias={0.03}
       />
       <Reloj />
+      {alLento && <Medidor activo={medir} alLento={alLento} />}
       <Mar />
       <Tablero />
       <Rosa />

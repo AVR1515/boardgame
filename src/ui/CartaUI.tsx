@@ -16,7 +16,7 @@ interface Props {
 
 /** Cara o dorso de una carta. No es un botón: se envuelve en uno cuando hace falta. */
 export function CartaUI({ carta, manda, casa, pequena, etiqueta }: Props) {
-  if (!carta) return <div className={`carta dorso ${pequena ? 'peq' : ''}`} aria-label="Carta boca abajo" />;
+  if (!carta) return <div className={`carta dorso ${pequena ? 'peq' : ''}`} role="img" aria-label="Carta boca abajo" />;
   const giro = esGiro(carta);
   return (
     <div className={`carta ${giro ? 'giro' : carta.k} ${pequena ? 'peq' : ''} ${manda ? 'manda' : ''}`}>

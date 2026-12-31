@@ -204,3 +204,16 @@ legend { font:800 16px Figtree, sans-serif; margin:0 auto 8px; }
 .reglas ol, .reglas ul { padding-left:20px; margin:4px 0; } .reglas .palos { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; }
 .reglas .palos svg { width:28px; height:28px; } .reglas .giros { list-style:none; padding:0; } .reglas .giros li { display:flex; gap:10px; align-items:center; }
 .reglas .gs { width:36px; height:36px; flex:none; background:var(--tinta); border-radius:8px; padding:3px; }
+
+/* ── Fase 6: carga, avisos de la app ── */
+.carga { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:14px; background:var(--menta); color:var(--tinta); font:900 40px/1 Unbounded, system-ui, sans-serif; z-index:1; }
+.carga i { width:42px; height:42px; border-radius:50%; border:6px solid rgba(23,35,63,.2); border-top-color:var(--tinta); animation:gira 1s linear infinite; }
+@keyframes gira { to { transform:rotate(360deg); } }
+.avisos { position:relative; display:flex; flex-direction:column; gap:8px; width:min(92vw, 420px); }
+.aviso { background:#fff; color:var(--tinta); border-radius:14px; padding:8px 12px; display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:14px; text-align:left; box-shadow:0 3px 8px rgba(23,35,63,.2); }
+.aviso .op { flex:none; }
+.avisos .nota { text-align:center; margin:0; }
+
+.carta.monte { color:var(--tinta); }
+.carta.monte .nom, .carta.monte .tag { color:var(--tinta); }
+.scroll:focus-visible { outline:3px solid var(--tinta); outline-offset:2px; }

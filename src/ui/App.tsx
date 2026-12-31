@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Escena } from '../escena/Escena.tsx';
+import { Suspense, lazy } from 'react';
+import { webglDisponible } from '../pwa.ts';
+const Escena = lazy(() => import('../escena/Escena.tsx').then((m) => ({ default: m.Escena })));
 import { useJuego } from '../partida/almacen.ts';
 import { useAjustes } from '../ajustes.ts';
 import { director } from '../director/director.ts';
@@ -15,6 +17,25 @@ import { mundo } from '../escena/mundo.ts';
 import '../fuentes.css';
 import './juego.css';
 
+function Cargando() {
+  return <div className="carga" role="status" aria-label="Cargando el tablero"><b>RUMBO</b><i /></div>;
+}
+
+function SinWebGL() {
+  return (
+    <main className="pantalla inicio">
+      <h1 className="logo">RUMBO</h1>
+      <div className="hoja">
+        <h2>No se pueden mostrar los gráficos 3D</h2>
+        <p className="nota">Este navegador o dispositivo no permite WebGL, que Rumbo necesita para dibujar el tablero. Prueba con otro navegador (Chrome, Safari o Firefox actualizados), activa la aceleración por hardware o abre el juego en otro dispositivo.</p>
+        <button className="gran prim" onClick={() => location.reload()}>Reintentar</button>
+      </div>
+    </main>
+  );
+}
+
+const hayWebGL = webglDisponible();
+
 export function App() {
   const pantalla = useJuego((s) => s.pantalla);
   const pausa = useJuego((s) => s.pausa);
@@ -25,6 +46,8 @@ export function App() {
   const musicaOn = useAjustes((s) => s.musica);
   const vibrar = useAjustes((s) => s.vibrar);
   const calidad = useAjustes((s) => s.calidad);
+  const calidadAuto = useAjustes((s) => s.calidadAuto);
+  const bajarCalidad = () => { const c = useAjustes.getState().calidad; useAjustes.getState().fijar({ calidad: c === 'alta' ? 'media' : 'baja' }); };
   const ocupado = useAjustes((s) => s.ocupado);
   const toque = useRef<{ x: number; y: number } | null>(null);
 
@@ -44,6 +67,7 @@ export function App() {
   }, []);
   useEffect(() => { (window as unknown as Record<string, unknown>).__rumbo = { director, mundo, reloj, useJuego }; }, []);
 
+  if (!hayWebGL) return <SinWebGL />;
   const enJuego = pantalla === 'juego' || pantalla === 'resultados';
   return (
     <div
@@ -55,7 +79,9 @@ export function App() {
         if (t && ocupado && (e.target as HTMLElement).tagName === 'CANVAS' && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 6) director.saltarAnimacion();
       }}
     >
-      <div className="escena" aria-hidden={!enJuego}><Escena np={np} viajeros={viajeros} calidad={calidad} /></div>
+      <section className="escena" aria-label="Tablero 3D" aria-hidden={!enJuego}>
+        <Suspense fallback={<Cargando />}><Escena np={np} viajeros={viajeros} calidad={calidad} medir={pantalla === 'juego' && !pausa} alLento={calidadAuto ? bajarCalidad : undefined} /></Suspense>
+      </section>
       {pantalla === 'inicio' && <Inicio />}
       {pantalla === 'preparar' && <Preparar />}
       {enJuego && (

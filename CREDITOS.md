@@ -12,3 +12,7 @@ Las letras Unbounded y Figtree (SIL Open Font License) se añadirán en la fase 
 ## Fase 4
 - Los seis viajeros (coquí, tortuga, colibrí, cangrejo, cabra, zorro), los paisajes, el podio y el confeti son geometría propia hecha con código (sin modelos ni texturas externas). Los retratos de `public/viajeros/` son capturas de esos mismos modelos.
 - Sonidos: sintetizados con Web Audio, sin archivos.
+
+## Fase 6
+- Iconos de la app (`public/icono.svg`, `public/iconos/`): diseño propio (una rosa de los vientos).
+- Herramientas de desarrollo: `vite-plugin-pwa` y `workbox` (MIT / Apache-2.0), `axe-core` (MPL-2.0, solo para pruebas; no va en el juego).
