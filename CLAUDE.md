@@ -16,6 +16,16 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Los rivales automáticos (`bots.ts`) reciben solo `vistaPara(estado, i)` + la pregunta: nunca cartas ocultas ajenas (hay prueba que lo vigila).
 - El texto del historial vive en `motor/frases.ts` (describe eventos; no decide).
 
+## Fase 2 (prueba de sensación) — cómo está armado
+- `src/escena`: `geometria.ts` (ruta: radio 440+46·cos4θ, 32 casillas de igual arco; mundo 1 u = 40 de mesa, Norte = −Z), `Tablero`, `Rosa` (+ halos de zona), `Fichas`, `Camara`, `Escena`. `viajero.ts` es el contrato de un personaje (un `.glb` futuro lo implementa); `viajeros/coqui.ts` es la geometría propia.
+- `src/escena/mundo.ts`: puente donde la escena registra sus piezas y el director las usa. La escena no sabe de reglas.
+- `src/director`: `tiempo.ts` (reloj con velocidad normal/rápida/saltar; todo animado pasa por `anima()`), `sonido.ts` (Web Audio sintetizado; nada suena antes del primer toque), `director.ts` (evento → animación; saltos casilla por casilla, Relevo, Rosa, retroceso, celebración).
+- Alturas: el bisel de la casilla suma 0.05; `Y_SUPERIOR` = 0.8 es donde pisan los personajes.
+- Sitio de cada jugador en la casilla: hasta 3 en fila; 4–6 en dos columnas (`posicionMundo`).
+- La cámara automática se pausa 2 s mientras el jugador la gira/acerca. Con `prefers-reduced-motion` la cámara corta en vez de volar.
+- La app arranca en la prueba 3D; el laboratorio de reglas está en `?lab`.
+- Prueba en navegador sin GPU: `chromium` con `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` (≈14 cuadros/s; las animaciones avanzan con `dt` limitado a 0.05 s, así que corren más lentas que en un teléfono real).
+
 ## Cómo funciona el motor
 - `crearPartida({np, semilla})` y `aplicar(estado, {tipo:'responder', jugador, valor})`.
 - Decisiones pendientes en `estado.pendientes` (varias a la vez al escoger carta y en el Duelo). `valor` es un índice de mano, un palo (índice en `PALOS`) o un id de jugador; ver `Pregunta.opciones`. Huella: −1 = no cambiar.
@@ -24,10 +34,10 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Cada carta física tiene `id` fijo (0–47) para animarla.
 
 ## Comandos
-`npm run dev` (laboratorio del motor) · `npm test` · `npm run tipos` · `npm run simular [-- n]` · `npm run build`
+`npm run dev` (prueba 3D; laboratorio del motor en `?lab`) · `npm test` · `npm run tipos` · `npm run simular [-- n]` · `npm run build`
 
 ## Decisiones tomadas
-- TypeScript 7, Vite 8, React 19, Vitest 5 (versiones actuales). three/R3F/drei/zustand/vite-plugin-pwa se instalan en la fase 2/6.
+- TypeScript 7, Vite 8, React 19, Vitest 5 (versiones actuales). three 0.188, R3F 9, drei 10 y Zustand 5 instalados en la fase 2; vite-plugin-pwa en la fase 6.
 - Dificultad de rivales = probabilidad de escoger carta al azar: fácil 50 %, normal 20 %, difícil 0 % (la difícil es el bot de referencia). *Pendiente de confirmar.*
 - Duelo: las dos cartas se piden a la vez (no importa el orden; mismo resultado que el original).
 

@@ -1,0 +1,70 @@
+// Sonidos sintetizados con Web Audio (sin archivos). No suena nada hasta el primer toque del jugador.
+
+let ctx: AudioContext | null = null;
+let maestro: GainNode | null = null;
+export const ajustesSonido = { activo: true, volumen: 0.7 };
+
+export function activarAudio(): void {
+  try {
+    if (!ctx) {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      maestro = ctx.createGain();
+      maestro.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') void ctx.resume();
+    maestro!.gain.value = ajustesSonido.volumen;
+  } catch { /* sin audio */ }
+}
+
+export function fijarVolumen(v: number): void {
+  ajustesSonido.volumen = v;
+  if (maestro) maestro.gain.value = v;
+}
+
+function tono(f0: number, f1: number, dur: number, tipo: OscillatorType, vol: number, retraso = 0): void {
+  if (!ctx || !maestro || !ajustesSonido.activo || ctx.state !== 'running') return;
+  const t0 = ctx.currentTime + retraso;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = tipo;
+  o.frequency.setValueAtTime(f0, t0);
+  o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(maestro);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+
+function ruido(dur: number, vol: number, retraso = 0, filtro = 1800): void {
+  if (!ctx || !maestro || !ajustesSonido.activo || ctx.state !== 'running') return;
+  const t0 = ctx.currentTime + retraso;
+  const n = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = ctx.createBufferSource(); s.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filtro;
+  const g = ctx.createGain(); g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(maestro);
+  s.start(t0);
+}
+
+/** Notas de una escala mayor para que una cadena de saltos suene a melodía. */
+const ESCALA = [0, 2, 4, 5, 7, 9, 11, 12];
+const nota = (base: number, i: number) => base * Math.pow(2, ESCALA[i % 8] / 12 + Math.floor(i / 8));
+
+export const sonidos = {
+  /** «Boing» al despegar; sube con cada salto de la cadena. */
+  salto(i = 0): void { const f = nota(330, i); tono(f, f * 1.9, 0.12, 'sine', 0.22); },
+  aterriza(): void { tono(170, 60, 0.13, 'sine', 0.5); ruido(0.06, 0.18, 0, 1400); },
+  rosa(): void {
+    for (let k = 0; k < 9; k++) { tono(1400 - k * 60, 600, 0.03, 'square', 0.05, k * 0.09); ruido(0.02, 0.1, k * 0.09, 3000); }
+    tono(95, 38, 0.55, 'triangle', 0.5, 0.95); ruido(0.18, 0.25, 0.95, 700);
+  },
+  relevo(): void { tono(300, 900, 0.25, 'triangle', 0.2); tono(900, 300, 0.25, 'triangle', 0.2, 0.28); },
+  celebra(): void { [0, 2, 4, 7].forEach((n, k) => tono(nota(392, n), nota(392, n), 0.22, 'triangle', 0.25, k * 0.11)); tono(nota(392, 7) * 2, nota(392, 7) * 2, 0.5, 'triangle', 0.2, 0.46); },
+  sorpresa(): void { tono(500, 1100, 0.14, 'sine', 0.2); },
+  triste(): void { tono(420, 260, 0.35, 'sine', 0.18); },
+};

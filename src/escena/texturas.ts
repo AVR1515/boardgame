@@ -1,0 +1,95 @@
+// Símbolos de los palos y de las casillas, dibujados con canvas 2D (sin archivos de imagen).
+import * as THREE from 'three';
+import type { TipoCasilla } from '../motor/index.ts';
+import { COLOR_PALO, ESPECIAL, TINTA } from './colores.ts';
+
+const T = 256;
+const cache = new Map<string, THREE.CanvasTexture>();
+
+function lienzo(fn: (c: CanvasRenderingContext2D) => void, nombre: string, fondo?: string): THREE.CanvasTexture {
+  const hit = cache.get(nombre); if (hit) return hit;
+  const cv = document.createElement('canvas'); cv.width = cv.height = T;
+  const c = cv.getContext('2d')!;
+  if (fondo) { c.fillStyle = fondo; c.fillRect(0, 0, T, T); }
+  c.translate(T / 2, T / 2); fn(c);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true;
+  cache.set(nombre, tex); return tex;
+}
+
+export function dibujarSol(c: CanvasRenderingContext2D, fondo = COLOR_PALO.sol, tinta = TINTA, k = 1) {
+  c.fillStyle = tinta; c.beginPath();
+  for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2, r = (i % 2 ? 60 : 92) * k; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  c.closePath(); c.fill();
+  c.fillStyle = fondo; c.beginPath(); c.arc(0, 0, 36 * k, 0, 7); c.fill();
+}
+export function dibujarMar(c: CanvasRenderingContext2D, color = '#fff', k = 1) {
+  c.strokeStyle = color; c.lineWidth = 17 * k; c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const dy of [-54, 0, 54]) { c.beginPath(); for (let x = -82; x <= 82; x += 4) { const y = dy * k + Math.sin((x / 82) * Math.PI * 2) * 15 * k; x === -82 ? c.moveTo(x * k, y) : c.lineTo(x * k, y); } c.stroke(); }
+}
+export function dibujarMonte(c: CanvasRenderingContext2D, tinta = TINTA, k = 1) {
+  c.fillStyle = tinta; c.beginPath(); c.moveTo(-90 * k, 72 * k); c.lineTo(-18 * k, -78 * k); c.lineTo(46 * k, 40 * k); c.lineTo(62 * k, 8 * k); c.lineTo(96 * k, 72 * k); c.closePath(); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-18 * k, -78 * k); c.lineTo(-44 * k, -26 * k); c.lineTo(-26 * k, -34 * k); c.lineTo(-16 * k, -20 * k); c.lineTo(0, -38 * k); c.closePath(); c.fill();
+}
+export function dibujarFlor(c: CanvasRenderingContext2D, centro = COLOR_PALO.flor, k = 1) {
+  c.fillStyle = '#fff';
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; c.beginPath(); c.arc(Math.cos(a) * 52 * k, Math.sin(a) * 52 * k, 44 * k, 0, 7); c.fill(); }
+  c.beginPath(); c.arc(0, 0, 50 * k, 0, 7); c.fill();
+  c.fillStyle = centro; c.beginPath(); c.arc(0, 0, 24 * k, 0, 7); c.fill();
+}
+
+/** Símbolo de una casilla (fondo transparente; el color de la casilla viene del material). */
+export function texturaCasilla(t: TipoCasilla): THREE.CanvasTexture {
+  return lienzo((c) => {
+    if (t === 'sol') dibujarSol(c);
+    else if (t === 'mar') dibujarMar(c);
+    else if (t === 'monte') dibujarMonte(c);
+    else if (t === 'flor') dibujarFlor(c);
+    else if (t === 'atajo') {
+      c.strokeStyle = '#fff'; c.lineWidth = 26; c.lineCap = 'round'; c.lineJoin = 'round';
+      for (const dx of [-34, 34]) { c.beginPath(); c.moveTo(dx - 36, -70); c.lineTo(dx + 30, 0); c.lineTo(dx - 36, 70); c.stroke(); }
+    } else if (t === 'duelo') {
+      c.fillStyle = '#fff';
+      for (const [dx, rot] of [[-28, -0.25], [28, 0.2]] as const) { c.save(); c.translate(dx, 0); c.rotate(rot); c.beginPath(); c.roundRect(-40, -62, 80, 124, 14); c.fill(); c.restore(); }
+    } else if (t === 'adivina') {
+      c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-96, 0); c.quadraticCurveTo(0, -92, 96, 0); c.quadraticCurveTo(0, 92, -96, 0); c.fill();
+      c.fillStyle = ESPECIAL; c.beginPath(); c.arc(0, 0, 36, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(10, -10, 10, 0, 7); c.fill();
+    }
+  }, 'cas-' + t);
+}
+
+/** Cuadros de salida y meta, a toda la casilla. */
+export function texturaSalida(): THREE.CanvasTexture {
+  return lienzo((c) => {
+    const n = 6, s = T / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { c.fillStyle = (i + j) % 2 ? '#fff' : TINTA; c.fillRect(-T / 2 + i * s, -T / 2 + j * s, s + 0.5, s + 0.5); }
+  }, 'salida');
+}
+
+/** Disco central «RUMBO». */
+export function texturaCentro(): THREE.CanvasTexture {
+  return lienzo((c) => {
+    c.fillStyle = TINTA; c.beginPath(); c.arc(0, 0, 124, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.font = '800 54px Unbounded, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('RUMBO', 0, 4);
+  }, 'centro');
+}
+
+/** Símbolo de un palo para las puntas de la rosa (fondo del color del palo, símbolo del palo). */
+export function texturaPunta(k: keyof typeof COLOR_PALO): THREE.CanvasTexture {
+  return lienzo((c) => {
+    const kk = 0.62;
+    if (k === 'sol') dibujarSol(c, COLOR_PALO.sol, TINTA, kk); else if (k === 'mar') dibujarMar(c, '#fff', kk);
+    else if (k === 'monte') dibujarMonte(c, TINTA, kk); else dibujarFlor(c, COLOR_PALO.flor, kk);
+  }, 'punta-' + k);
+}
+
+/** Sombra de contacto: mancha oscura con borde suave. */
+export function texturaSombra(): THREE.CanvasTexture {
+  const hit = cache.get('sombra'); if (hit) return hit;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const c = cv.getContext('2d')!; const g = c.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g.addColorStop(0, 'rgba(23,35,63,0.55)'); g.addColorStop(0.6, 'rgba(23,35,63,0.25)'); g.addColorStop(1, 'rgba(23,35,63,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; cache.set('sombra', tex); return tex;
+}

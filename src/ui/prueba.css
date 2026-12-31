@@ -1,0 +1,20 @@
+:root { --tinta:#17233F; --menta:#BFE6E0; --sol:#FFC42E; }
+html, body, #raiz { margin:0; height:100%; overflow:hidden; background:var(--menta); font-family: system-ui, sans-serif; color:var(--tinta); -webkit-tap-highlight-color: transparent; }
+.prueba { position:fixed; inset:0; }
+.leyenda { position:absolute; top:max(12px, env(safe-area-inset-top)); left:0; right:0; margin:0 auto; width:fit-content; max-width: min(92vw, 560px); background:#fff; padding:10px 18px; border-radius:999px; font-weight:700; font-size:16px; box-shadow:0 4px 14px rgba(23,35,63,.18); text-align:center; pointer-events:none; }
+.saltar { position:absolute; top:max(64px, calc(env(safe-area-inset-top) + 52px)); right:12px; min-height:44px; min-width:44px; }
+.barra { position:absolute; left:0; right:0; bottom:0; padding:10px 10px max(10px, env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+.fila { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; pointer-events:auto; }
+button { font:700 15px/1 system-ui, sans-serif; min-height:44px; min-width:44px; padding:0 14px; border:0; border-radius:14px; background:var(--tinta); color:#fff; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.25); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.25); }
+button:disabled { opacity:.45; cursor:default; }
+button.prim { background:var(--sol); color:var(--tinta); }
+button.sec { background:#fff; color:var(--tinta); }
+button.on { background:#37B679; }
+button:focus-visible { outline:3px solid var(--sol); outline-offset:2px; }
+.info { background:rgba(255,255,255,.85); border-radius:12px; padding:6px 12px; font-size:13px; text-align:center; max-width:92vw; pointer-events:none; }
+@media (max-height: 520px) { .info, .fila.peq { display:none; } }
+
+.mas { pointer-events:auto; background:rgba(255,255,255,.88); border-radius:14px; padding:4px 10px; max-width:96vw; }
+.mas summary { min-height:44px; display:flex; align-items:center; justify-content:center; font-weight:700; cursor:pointer; }
+.mas .fila { margin: 4px 0 8px; }
