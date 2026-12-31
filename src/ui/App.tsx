@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Suspense, lazy } from 'react';
-import { webglDisponible } from '../pwa.ts';
+import { usePwa, webglDisponible } from '../pwa.ts';
 const Escena = lazy(() => import('../escena/Escena.tsx').then((m) => ({ default: m.Escena })));
 import { useJuego } from '../partida/almacen.ts';
 import { useAjustes } from '../ajustes.ts';
@@ -67,7 +67,7 @@ export function App() {
     window.addEventListener('keydown', f);
     return () => window.removeEventListener('keydown', f);
   }, []);
-  useEffect(() => { (window as unknown as Record<string, unknown>).__rumbo = { director, mundo, reloj, useJuego }; }, []);
+  useEffect(() => { (window as unknown as Record<string, unknown>).__rumbo = { director, mundo, reloj, useJuego, usePwa }; }, []);
 
   if (!hayWebGL) return <SinWebGL />;
   const enJuego = pantalla === 'juego' || pantalla === 'resultados';

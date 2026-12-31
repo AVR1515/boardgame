@@ -6,7 +6,10 @@ Formato `vMAYOR.MENOR.PARCHE`. La versión actual se ve en la app (pantalla de i
 - **MENOR** (v0.8.0, v0.9.0…): funciones o mejoras visibles nuevas, o un cambio de reglas aprobado.
 - **PARCHE** (v0.7.1, v0.7.2…): correcciones y ajustes pequeños.
 
-## v0.10.0 — Rumbo por turnos (versión actual)
+## v0.10.1 — Aviso de versión nueva (versión actual)
+- El aviso «Hay una versión nueva» flota como tarjeta abajo del inicio, en una línea y con botón grande; ya no estrecha los botones.
+
+## v0.10.0 — Rumbo por turnos
 - **Cambio de reglas aprobado:** ahora cada jugador tiene **un turno**. En tu turno juegas una carta y tu ficha avanza tantas casillas como su número; tú decides cuándo usar cada carta.
 - Bonos: carta del palo de tu zona **+3** («en casa»), del palo del rumbo **+2**. Casillas, atajos, Duelo (por turnos) y Adivina (¿tiene ese palo en la mano?) se mantienen.
 - **Descansar:** cambias toda tu mano y avanzas 1.
