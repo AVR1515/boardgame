@@ -1,4 +1,4 @@
-// Simulación de partidas con rivales automáticos.  Uso: npm run simular [-- partidas]
+// Simulación de partidas por turnos con rivales automáticos.  Uso: npm run simular [-- partidas]
 import { jugarPartida } from '../src/motor/simulacion.ts';
 
 const n = Number(process.argv[2] ?? 1000);
@@ -8,7 +8,7 @@ function bloque(titulo: string, np: number, azar: number[]) {
   const t0 = Date.now();
   const rondas: number[] = [];
   const gana = Array(np).fill(0);
-  const st = { casa: 0, comp: 0, huella: 0, adivina: 0 };
+  const st = { casa: 0, rumbo: 0, comp: 0, huella: 0, adivina: 0, descansos: 0 };
   for (let s = 1; s <= n; s++) {
     const r = jugarPartida({ np, semilla: s * 7919, azar });
     rondas.push(r.rondas); gana[r.ganador]++;
@@ -18,7 +18,7 @@ function bloque(titulo: string, np: number, azar: number[]) {
   console.log(`\n${titulo} (${n} partidas, ${Date.now() - t0} ms)`);
   console.log(`  terminaron: ${rondas.length}/${n} · rondas: mediana ${mediana(rondas)}, media ${(tot / n).toFixed(1)}, mín ${Math.min(...rondas)}, máx ${Math.max(...rondas)}`);
   console.log(`  victorias por asiento: ${gana.map((g) => ((100 * g) / n).toFixed(1) + '%').join(' · ')}`);
-  console.log(`  por partida: en casa ${(st.casa / n).toFixed(1)} · compañeros ${(st.comp / n).toFixed(1)} · huellas ${(st.huella / n).toFixed(1)} · adivinanzas ${(st.adivina / n).toFixed(1)}`);
+  console.log(`  por partida: en casa ${(st.casa / n).toFixed(1)} · rumbo ${(st.rumbo / n).toFixed(1)} · compañeros ${(st.comp / n).toFixed(1)} · huellas ${(st.huella / n).toFixed(1)} · adivinanzas ${(st.adivina / n).toFixed(1)} · descansos ${(st.descansos / n).toFixed(1)}`);
 }
 
 bloque('4 rivales automáticos (difícil)', 4, [0, 0, 0, 0]);

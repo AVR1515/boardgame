@@ -6,8 +6,8 @@ import './lab.css';
 import {
   AZAR_POR_DIFICULTAD, CASILLAS, META, N, NOMBRE_GIRO, NOMBRE_PALO, NOMBRE_ZONA, PALOS, aplicar, crearAzar,
   crearPartida, decidir, esGiro, frase, paloDeZona, valor, vistaPara, zona,
-} from '../motor/index.ts';
-import type { Carta, Dificultad, Estado, Evento, Pregunta } from '../motor/index.ts';
+} from '../motor-clasico/index.ts';
+import type { Carta, Dificultad, Estado, Evento, Pregunta } from '../motor-clasico/index.ts';
 
 const NOMBRES = ['Tú', 'Luis', 'Sofía', 'Leo', 'Marta', 'Iván'];
 const SIMBOLO: Record<string, string> = { sol: '☀', mar: '≈', monte: '▲', flor: '✿', atajo: '»', duelo: '⚔', adivina: '◉', salida: '⚑' };

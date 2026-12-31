@@ -1,17 +1,19 @@
-// Motor de reglas de Rumbo, portado de referencia/motor.js.
+// Motor de reglas de Rumbo por turnos.
 //
 // aplicar(estado, accion) → { estado nuevo, eventos ordenados }. Sin generadores: toda decisión
-// pendiente vive en `estado.pendientes` y la etapa en curso en `estado.etapa` + `estado.ctx`,
+// pendiente vive en `estado.pendientes` y el paso en curso en `estado.etapa` + `estado.ctx`,
 // así que el estado completo se puede guardar como JSON a mitad de partida.
 // Sin React, sin Three.js y sin tiempos.
+//
+// Cada ronda: se vira un rumbo y cada jugador tiene UN turno, uno tras otro. En su turno juega una carta
+// (o descansa), avanza, cumple la casilla donde cae y repone. Al final de la ronda la rosa gira un cuarto.
 
 import type {
-  Accion, Carta, Config, Estado, Evento, MotivoAvance, Palo, Pregunta, Resultado, TipoPregunta, Vista,
+  Accion, Carta, CartaNumero, Config, Estado, Evento, MotivoAvance, Palo, Pregunta, Resultado, TipoPregunta, Vista,
 } from './tipos.ts';
+import { DESCANSAR } from './tipos.ts';
 import { barajar } from './rng.ts';
-import {
-  CASILLAS, GIROS, META, N, PALOS, esGiro, esNumero, fuerza, paloDeZona, valor, zona,
-} from './reglas.ts';
+import { CASILLAS, GIROS, META, N, PALOS, desglose, esGiro, esNumero, paloDeZona, zona } from './reglas.ts';
 
 export class ErrorMotor extends Error {}
 
@@ -23,10 +25,10 @@ export function crearPartida(config: Config): Resultado {
   const { np, semilla } = config;
   if (!Number.isInteger(np) || np < 2 || np > 6) throw new ErrorMotor('Rumbo se juega de 2 a 6 jugadores.');
   const e: Estado = {
-    version: 1, np, semilla, rng: semilla | 0, etapa: 'inicio_ronda', ronda: 0,
+    version: 2, np, semilla, rng: semilla | 0, etapa: 'inicio_ronda', ronda: 0,
     pos: rango(np).map(() => 0), mano: rango(np).map(() => []), mazo: [], descarte: [], mazoRumbo: [],
-    rosa: 0, rumbo: null, huellas: {}, adivinanzas: [], jugadas: [], pendientes: [],
-    ctx: nuevoCtx(np), gana: null, stats: { casa: 0, comp: 0, huella: 0, adivina: 0, rondas: 0 },
+    rosa: 0, rumbo: null, huellas: {}, ultima: null, pendientes: [],
+    ctx: nuevoCtx(), gana: null, stats: { casa: 0, rumbo: 0, comp: 0, huella: 0, adivina: 0, descansos: 0, rondas: 0 },
   };
   const ev: Evento[] = [{ t: 'partida_creada', np, semilla }];
   let id = 0;
@@ -42,8 +44,8 @@ export function crearPartida(config: Config): Resultado {
   return { estado: e, eventos: ev };
 }
 
-function nuevoCtx(np: number): Estado['ctx'] {
-  return { orden: [], k: 0, sub: '', resp: {}, originales: rango(np).map(() => null), copia: rango(np).map(() => false), nums: [], ordenCasillas: [], rival: -1 };
+function nuevoCtx(): Estado['ctx'] {
+  return { orden: [], t: 0, sub: 'pedir', resp: {}, carta: null, efectiva: null, deja: false, pasos: 0, desde: 0, companero: -1, rival: -1, avisada: false, llegada: [] };
 }
 
 // ─── Acciones ──────────────────────────────────────────────────────────────
@@ -58,7 +60,7 @@ export function aplicar(estado: Estado, accion: Accion): Resultado {
   if (!p.opciones.includes(accion.valor)) throw new ErrorMotor(`Respuesta no válida para «${p.tipo}».`);
   e.pendientes.splice(idx, 1);
   e.ctx.resp[p.jugador] = { tipo: p.tipo, valor: accion.valor };
-  // Si aún faltan respuestas simultáneas (escoger carta, duelo), esperamos.
+  // Si aún falta alguna respuesta simultánea (el Duelo), esperamos.
   if (e.pendientes.length === 0) correr(e, ev);
   return { estado: e, eventos: ev };
 }
@@ -68,10 +70,7 @@ export function vistaPara(e: Estado, yo: number): Vista {
   return {
     yo, np: e.np, ronda: e.ronda, pos: e.pos.slice(), mano: e.mano[yo].slice(),
     cartasEnMano: e.mano.map((m) => m.length), rumbo: e.rumbo, rosa: e.rosa,
-    huellas: { ...e.huellas },
-    // Vacío mientras se escoge; después de revelar, las cartas efectivas de la ronda.
-    reveladas: e.jugadas.slice(),
-    misAdivinanzas: e.adivinanzas.filter((a) => a.i === yo).map((a) => ({ de: a.de, k: a.k })),
+    huellas: { ...e.huellas }, ultima: e.ultima ? { jugador: e.ultima.jugador, carta: { ...e.ultima.carta } } : null,
   };
 }
 
@@ -106,14 +105,20 @@ function mover(e: Estado, ev: Evento[], i: number, delta: number, motivo: Motivo
   ev.push({ t: 'avance', jugador: i, desde, hasta: e.pos[i], motivo });
 }
 
+/** Repone la carta de un hueco de la mano (o la quita si ya no quedan cartas). */
+function reponer(e: Estado, ev: Evento[], i: number, x: number): void {
+  const nueva = roba(e, ev);
+  if (nueva) { e.mano[i][x] = nueva; ev.push({ t: 'carta_robada', jugador: i, indice: x, carta: nueva, para: i }); }
+  else e.mano[i].splice(x, 1);
+}
+
 // ─── Bucle de etapas ───────────────────────────────────────────────────────
 
 function correr(e: Estado, ev: Evento[]): void {
-  const c = e.ctx;
   const P = rango(e.np);
   while (e.pendientes.length === 0 && e.gana === null) {
     switch (e.etapa) {
-      // 1. Se vira una carta de rumbo.
+      // Se vira el rumbo y empieza la ronda.
       case 'inicio_ronda': {
         e.ronda++;
         if (!e.mazoRumbo.length) {
@@ -121,126 +126,30 @@ function correr(e: Estado, ev: Evento[]): void {
           ev.push({ t: 'mazo_barajado', mazo: 'rumbo', cantidad: 12 });
         }
         e.rumbo = e.mazoRumbo.pop()!;
-        e.jugadas = [];
-        e.ctx = nuevoCtx(e.np);
+        e.ctx = nuevoCtx();
+        // El que empieza cambia cada ronda.
         e.ctx.orden = P.map((i) => (i + e.ronda - 1) % e.np);
         ev.push({ t: 'ronda_inicio', ronda: e.ronda, rumbo: e.rumbo, inicia: e.ctx.orden[0], orden: e.ctx.orden.slice() });
-        // 2. Todos escogen en secreto, a la vez.
-        for (const i of P) preguntar(e, { jugador: i, tipo: 'carta', opciones: rango(e.mano[i].length) });
-        e.etapa = 'cartas';
+        e.etapa = 'turno';
         break;
       }
 
-      // 3. Se revelan juntas y cada mano se repone a cuatro.
-      case 'cartas': {
-        const orig = c.originales;
-        const huecos: number[] = [];
-        for (const i of P) {
-          const x = tomar(e, i, 'carta')!;
-          orig[i] = e.mano[i][x];
-          huecos[i] = x;
-          ev.push({ t: 'carta_jugada', jugador: i });
-        }
-        e.jugadas = orig.map((k) => k as Carta);
-        ev.push({ t: 'cartas_reveladas', jugadas: P.map((i) => ({ jugador: i, carta: orig[i]! })) });
-        for (const i of P) {
-          const nueva = roba(e, ev);
-          if (nueva) { e.mano[i][huecos[i]] = nueva; ev.push({ t: 'carta_robada', jugador: i, indice: huecos[i], carta: nueva, para: i }); }
-          else e.mano[i][huecos[i]] = null as unknown as Carta; // se limpia abajo
-        }
-        // Una mano sin carta de reposición (caso extremo) queda con menos de cuatro.
-        e.mano = e.mano.map((m) => m.filter(Boolean));
-        c.k = 0;
-        e.etapa = 'giros';
+      // Un turno tras otro.
+      case 'turno': {
+        turno(e, ev);
         break;
       }
 
-      // 4. Giros, en orden de turno (Rosa, Relevo y Mano amiga; los Espejos van al final).
-      case 'giros': {
-        while (c.k < c.orden.length) {
-          const i = c.orden[c.k];
-          const carta = c.originales[i];
-          if (esGiro(carta)) {
-            if (carta.g === 'rosa') {
-              const r = tomar(e, i, 'rosa');
-              if (r === undefined) { preguntar(e, { jugador: i, tipo: 'rosa', opciones: [0, 1, 2, 3] }); return; }
-              const z = zona(e.pos[i]);
-              e.rosa = (z - r + 4) % 4;
-              ev.push({ t: 'giro_rosa', jugador: i, palo: PALOS[r], zona: z, rosa: e.rosa });
-            } else if (carta.g === 'relevo') {
-              const delante = P.filter((j) => e.pos[j] > e.pos[i]);
-              if (delante.length) {
-                const j = delante.reduce((a, b) => (e.pos[b] < e.pos[a] ? b : a));
-                const desde = e.pos[i], hasta = e.pos[j];
-                [e.pos[i], e.pos[j]] = [e.pos[j], e.pos[i]];
-                ev.push({ t: 'relevo', jugador: i, con: j, desde, hasta });
-              } else ev.push({ t: 'relevo_sin_efecto', jugador: i });
-            } else if (carta.g === 'amiga') {
-              const j = tomar(e, i, 'amiga');
-              if (j === undefined) { preguntar(e, { jugador: i, tipo: 'amiga', opciones: otros(e, i) }); return; }
-              ev.push({ t: 'mano_amiga', jugador: i, con: j });
-              mover(e, ev, i, 2, 'amiga');
-              mover(e, ev, j, 2, 'amiga');
-            }
-          }
-          c.k++;
-        }
-        c.k = 0;
-        e.etapa = 'espejos';
-        break;
-      }
-
-      // Los Espejos se cumplen al final de los giros.
-      case 'espejos': {
-        while (c.k < c.orden.length) {
-          const i = c.orden[c.k];
-          const carta = c.originales[i];
-          if (esGiro(carta) && carta.g === 'espejo') {
-            const ops = otros(e, i).filter((j) => esNumero(c.originales[j]));
-            if (!ops.length) ev.push({ t: 'espejo_sin_carta', jugador: i });
-            else {
-              const j = tomar(e, i, 'espejo');
-              if (j === undefined) {
-                preguntar(e, { jugador: i, tipo: 'espejo', opciones: ops, cartas: ops.map((o) => ({ jugador: o, carta: c.originales[o]! })) });
-                return;
-              }
-              e.jugadas[i] = { ...c.originales[j]! };
-              c.copia[i] = true;
-              ev.push({ t: 'espejo', jugador: i, de: j, carta: e.jugadas[i] });
-            }
-          }
-          c.k++;
-        }
-        c.k = 0;
-        e.etapa = 'resolver';
-        break;
-      }
-
-      // 5–8a. Comparar, avanzar, huellas y Adivina de la ronda anterior.
-      case 'resolver': {
-        resolver(e, ev);
-        c.k = 0; c.sub = 'inicio';
-        e.etapa = 'casillas';
-        break;
-      }
-
-      // 8–9. Se cumple la casilla de cada uno; si hay huella, se puede cambiar.
-      case 'casillas': {
-        if (!casillas(e, ev)) return;
-        e.etapa = 'fin_ronda';
-        break;
-      }
-
-      // 10. La rosa gira un cuarto. Final de partida.
+      // La rosa gira un cuarto. Si alguien llegó a la meta, termina la partida.
       case 'fin_ronda': {
         e.rosa = (e.rosa + 1) % 4;
         e.stats.rondas++;
         const f = P.filter((i) => e.pos[i] >= META);
         if (f.length) {
-          // Fiel a referencia/motor.js: el desempate por carta se mide con la rosa y la posición finales.
           const m = Math.max(...f.map((i) => e.pos[i]));
-          const w = f.filter((i) => e.pos[i] === m)
-            .sort((a, b) => fuerza(e.rosa, e.rumbo, e.pos[b], e.jugadas[b]) - fuerza(e.rosa, e.rumbo, e.pos[a], e.jugadas[a]));
+          const orden = (i: number) => { const k = e.ctx.llegada.indexOf(i); return k < 0 ? 99 : k; };
+          // El que llegó más lejos; en empate, quien llegó primero.
+          const w = f.filter((i) => e.pos[i] === m).sort((a, b) => orden(a) - orden(b) || a - b);
           e.gana = w[0];
           const ranking = [w[0], ...P.filter((i) => i !== w[0]).sort((a, b) => e.pos[b] - e.pos[a])];
           e.etapa = 'terminada';
@@ -259,88 +168,120 @@ function correr(e: Estado, ev: Evento[]): void {
   }
 }
 
-// ─── Resolución de la ronda (sin decisiones) ───────────────────────────────
+// ─── Un turno ──────────────────────────────────────────────────────────────
+// Avanza el turno en curso hasta que haga falta una respuesta o termine. Cambia `e.etapa` cuando acaba la ronda.
 
-function resolver(e: Estado, ev: Evento[]): void {
+function turno(e: Estado, ev: Evento[]): void {
   const c = e.ctx;
-  const P = rango(e.np);
-  const jug = e.jugadas;
-  const orig = c.originales;
+  // Quien ya llegó a la meta no juega más.
+  while (c.sub === 'pedir' && c.t < c.orden.length && e.pos[c.orden[c.t]] >= META) c.t++;
+  if (c.t >= c.orden.length) { e.etapa = 'fin_ronda'; return; }
+  const i = c.orden[c.t];
 
-  const nums = P.filter((i) => !esGiro(jug[i]));
-  nums.forEach((i) => {
-    const carta = jug[i] as Extract<Carta, { k: Palo }>;
-    const v = valor(e.rosa, e.pos[i], carta);
-    if (v > carta.n) { e.stats.casa++; ev.push({ t: 'en_casa', jugador: i, base: carta.n, valor: v }); }
-  });
-  const f = (i: number) => fuerza(e.rosa, e.rumbo, e.pos[i], jug[i]);
-  // Primero el palo que manda, después el valor; en empate gana quien va más atrás.
-  nums.sort((a, b) => f(b) - f(a) || e.pos[a] - e.pos[b]);
-  c.nums = nums;
-
-  const pas = P.map(() => 1);
-  if (nums.length) pas[nums[0]] = 5;
-  if (nums.length > 1) pas[nums[1]] = 3;
-  const num = (i: number) => (jug[i] as Extract<Carta, { k: Palo }>).n;
-  const comp = nums.filter((i) => nums.some((j) => j !== i && num(j) === num(i)));
-  comp.forEach((i) => { pas[i] += 2; });
-  ev.push({ t: 'clasificacion', orden: nums.map((i) => ({ jugador: i, valor: valor(e.rosa, e.pos[i], jug[i]) })), pasos: pas.slice() });
-  if (comp.length) {
-    e.stats.comp++;
-    ev.push({ t: 'companeros', jugadores: comp.slice().sort((a, b) => a - b), numero: num(comp[0]) });
-  }
-
-  if (nums.length) {
-    const w = nums[0];
-    ev.push({ t: 'ronda_ganada', jugador: w });
-    const t = e.pos[w] % N;
-    // Huella: la carta del ganador se queda en la casilla de donde salió (no en la salida, ni con Espejo).
-    if (t > 0 && e.pos[w] < META && !c.copia[w]) {
-      const vieja = e.huellas[t] ?? null;
-      if (vieja) e.descarte.push(vieja);
-      e.huellas[t] = orig[w]!;
-      ev.push({ t: 'huella_dejada', jugador: w, casilla: t, carta: orig[w]!, reemplaza: vieja });
-      orig[w] = null;
-    }
-  }
-  orig.forEach((carta) => { if (carta) e.descarte.push(carta); });
-  c.originales = orig.map(() => null);
-
-  P.forEach((i) => mover(e, ev, i, pas[i], 'ronda'));
-
-  // 7. Predicciones de Adivina de la ronda anterior.
-  const ad = e.adivinanzas;
-  e.adivinanzas = [];
-  ad.forEach((a) => {
-    const j = jug[a.de];
-    const acierto = esNumero(j) && j.k === a.k;
-    ev.push({ t: 'adivina_resultado', jugador: a.i, de: a.de, palo: a.k, acierto });
-    if (acierto) {
-      e.stats.adivina++;
-      mover(e, ev, a.i, 2, 'adivina');
-      const desde = e.pos[a.de];
-      e.pos[a.de] = Math.max(0, e.pos[a.de] - 2);
-      ev.push({ t: 'retroceso', jugador: a.de, desde, hasta: e.pos[a.de], motivo: 'adivina' });
-    }
-  });
-  c.ordenCasillas = nums.concat(P.filter((x) => !nums.includes(x)));
-}
-
-// ─── Casillas y huellas ────────────────────────────────────────────────────
-// Devuelve true cuando termina; false si quedó una decisión pendiente.
-
-function casillas(e: Estado, ev: Evento[]): boolean {
-  const c = e.ctx;
-  while (c.k < c.ordenCasillas.length) {
-    const i = c.ordenCasillas[c.k];
-    // Quien ya llegó a la meta no cumple casilla ni recoge huella.
-    if (e.pos[i] >= META && c.sub === 'inicio') { c.k++; continue; }
+  while (e.pendientes.length === 0) {
     switch (c.sub) {
-      case 'inicio': {
+      // Tu turno: ¿qué carta juegas?
+      case 'pedir': {
+        ev.push({ t: 'turno', jugador: i, ronda: e.ronda });
+        preguntar(e, { jugador: i, tipo: 'carta', opciones: [...rango(e.mano[i].length), DESCANSAR] });
+        c.sub = 'jugar';
+        return;
+      }
+
+      case 'jugar': {
+        const v = tomar(e, i, 'carta')!;
+        c.desde = e.pos[i]; c.pasos = 0; c.companero = -1; c.deja = false; c.efectiva = null; c.carta = null;
+        if (v === DESCANSAR) {
+          // Descansar: cambias toda tu mano y avanzas 1.
+          const viejas = e.mano[i].slice();
+          e.descarte.push(...viejas);
+          e.mano[i] = [];
+          ev.push({ t: 'descanso', jugador: i, cartas: viejas });
+          for (let x = 0; x < viejas.length; x++) {
+            const n = roba(e, ev);
+            if (n) { e.mano[i].push(n); ev.push({ t: 'carta_robada', jugador: i, indice: x, carta: n, para: i }); }
+          }
+          e.stats.descansos++;
+          c.pasos = 1;
+          c.sub = 'mover';
+          break;
+        }
+        const carta = e.mano[i][v];
+        c.carta = carta;
+        ev.push({ t: 'carta_jugada', jugador: i, carta });
+        reponer(e, ev, i, v);
+        if (esNumero(carta)) {
+          c.efectiva = carta;
+          // Una carta propia jugada «en casa» dejará huella.
+          c.deja = valorar(e, ev, i, carta).casa;
+          c.sub = 'mover';
+        } else if (carta.g === 'rosa') {
+          c.sub = 'rosa';
+        } else if (carta.g === 'amiga') {
+          c.sub = 'amiga';
+        } else if (carta.g === 'relevo') {
+          const delante = rango(e.np).filter((j) => e.pos[j] > e.pos[i]);
+          if (delante.length) {
+            const j = delante.reduce((a, b) => (e.pos[b] < e.pos[a] ? b : a));
+            const desde = e.pos[i], hasta = e.pos[j];
+            [e.pos[i], e.pos[j]] = [e.pos[j], e.pos[i]];
+            ev.push({ t: 'relevo', jugador: i, con: j, desde, hasta });
+            c.desde = e.pos[i];
+          } else ev.push({ t: 'relevo_sin_efecto', jugador: i });
+          c.pasos = 1;
+          c.sub = 'mover';
+        } else {
+          // Espejo: repites la última carta con número que jugó otro.
+          const u = e.ultima;
+          if (u && u.jugador !== i) {
+            const copia: CartaNumero = { ...u.carta };
+            c.efectiva = copia;
+            ev.push({ t: 'espejo', jugador: i, de: u.jugador, carta: copia });
+            valorar(e, ev, i, copia);
+          } else {
+            ev.push({ t: 'espejo_sin_carta', jugador: i });
+            c.pasos = 1;
+          }
+          c.sub = 'mover';
+        }
+        break;
+      }
+
+      case 'rosa': {
+        const r = tomar(e, i, 'rosa');
+        if (r === undefined) { preguntar(e, { jugador: i, tipo: 'rosa', opciones: [0, 1, 2, 3] }); return; }
+        const z = zona(e.pos[i]);
+        e.rosa = (z - r + 4) % 4;
+        ev.push({ t: 'giro_rosa', jugador: i, palo: PALOS[r], zona: z, rosa: e.rosa });
+        c.pasos = 1;
+        c.sub = 'mover';
+        break;
+      }
+
+      case 'amiga': {
+        const j = tomar(e, i, 'amiga');
+        if (j === undefined) { preguntar(e, { jugador: i, tipo: 'amiga', opciones: otros(e, i) }); return; }
+        ev.push({ t: 'mano_amiga', jugador: i, con: j });
+        mover(e, ev, i, 2, 'amiga');
+        mover(e, ev, j, 2, 'amiga');
+        c.sub = 'casilla';
+        break;
+      }
+
+      case 'mover': {
+        mover(e, ev, i, c.pasos, c.carta === null ? 'descanso' : 'carta');
+        c.sub = 'casilla';
+        break;
+      }
+
+      // Se cumple la casilla donde caíste.
+      case 'casilla': {
+        if (e.pos[i] >= META) { c.sub = 'cierre'; break; }
         const casilla = e.pos[i] % N;
         const t = CASILLAS[casilla];
         if (t === e.rumbo) {
           ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
+          e.stats.rumbo++;
           mover(e, ev, i, 1, 'palo');
           c.sub = 'huella';
         } else if (t === 'atajo') {
@@ -351,30 +292,31 @@ function casillas(e: Estado, ev: Evento[]): boolean {
           ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
           preguntar(e, { jugador: i, tipo: 'rival', opciones: otros(e, i) });
           c.sub = 'duelo_rival';
-          return false;
+          return;
         } else if (t === 'adivina') {
           ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
           preguntar(e, { jugador: i, tipo: 'rival', opciones: otros(e, i) });
           c.sub = 'adivina_rival';
-          return false;
+          return;
         } else c.sub = 'huella';
         break;
       }
+
       case 'duelo_rival': {
         const r = tomar(e, i, 'rival')!;
         c.rival = r;
         preguntar(e, { jugador: i, tipo: 'duelo', opciones: rango(e.mano[i].length), contra: r });
         preguntar(e, { jugador: r, tipo: 'duelo', opciones: rango(e.mano[r].length), contra: i });
         c.sub = 'duelo_cartas';
-        return false;
+        return;
       }
+
       case 'duelo_cartas': {
         const r = c.rival;
         const a = tomar(e, i, 'duelo')!, b = tomar(e, r, 'duelo')!;
         const ca = e.mano[i][a], cb = e.mano[r][b];
-        const na = roba(e, ev), nb = roba(e, ev);
-        if (na) { e.mano[i][a] = na; ev.push({ t: 'carta_robada', jugador: i, indice: a, carta: na, para: i }); } else e.mano[i].splice(a, 1);
-        if (nb) { e.mano[r][b] = nb; ev.push({ t: 'carta_robada', jugador: r, indice: b, carta: nb, para: r }); } else e.mano[r].splice(b, 1);
+        reponer(e, ev, i, a);
+        reponer(e, ev, r, b);
         e.descarte.push(ca, cb);
         const x = esNumero(ca) ? ca.n : 0, y = esNumero(cb) ? cb.n : 0;
         const ganador = x === y ? null : x > y ? i : r;
@@ -383,20 +325,34 @@ function casillas(e: Estado, ev: Evento[]): boolean {
         c.sub = 'huella';
         break;
       }
+
       case 'adivina_rival': {
         const r = tomar(e, i, 'rival')!;
         c.rival = r;
         preguntar(e, { jugador: i, tipo: 'palo', opciones: [0, 1, 2, 3], de: r });
         c.sub = 'adivina_palo';
-        return false;
+        return;
       }
+
       case 'adivina_palo': {
         const k = PALOS[tomar(e, i, 'palo')!];
-        e.adivinanzas.push({ i, de: c.rival, k });
-        ev.push({ t: 'adivina_prediccion', jugador: i, de: c.rival, palo: k });
+        const r = c.rival;
+        // Acierta si el rival tiene en la mano al menos una carta con número de ese palo.
+        const acierto = e.mano[r].some((x) => esNumero(x) && x.k === k);
+        ev.push({ t: 'adivina_prediccion', jugador: i, de: r, palo: k });
+        ev.push({ t: 'adivina_resultado', jugador: i, de: r, palo: k, acierto });
+        if (acierto) {
+          e.stats.adivina++;
+          mover(e, ev, i, 2, 'adivina');
+          const desde = e.pos[r];
+          e.pos[r] = Math.max(0, e.pos[r] - 2);
+          ev.push({ t: 'retroceso', jugador: r, desde, hasta: e.pos[r], motivo: 'adivina' });
+        }
         c.sub = 'huella';
         break;
       }
+
+      // Si caíste sobre una huella, puedes cambiarla por una carta de tu mano.
       case 'huella': {
         const p = e.pos[i] % N;
         const h = e.huellas[p];
@@ -404,7 +360,7 @@ function casillas(e: Estado, ev: Evento[]): boolean {
           const r = tomar(e, i, 'cambio');
           if (r === undefined) {
             preguntar(e, { jugador: i, tipo: 'cambio', opciones: [...rango(e.mano[i].length), -1], huella: h, casilla: p });
-            return false;
+            return;
           }
           if (r >= 0) {
             e.stats.huella++;
@@ -414,23 +370,71 @@ function casillas(e: Estado, ev: Evento[]): boolean {
             ev.push({ t: 'huella_recogida', jugador: i, casilla: p, recogida: h, dejada });
           }
         }
-        c.sub = 'inicio';
-        c.k++;
+        c.sub = 'cierre';
         break;
       }
+
+      // Fin del turno: huella propia, compañero, descarte y aviso de última ronda.
+      case 'cierre': {
+        const carta = c.carta;
+        if (carta) {
+          const t = c.desde % N;
+          // Una carta jugada «en casa» se queda como huella en la casilla de donde saliste (no en la salida).
+          if (c.deja && t > 0 && c.desde < META) {
+            const vieja = e.huellas[t] ?? null;
+            if (vieja) e.descarte.push(vieja);
+            e.huellas[t] = carta;
+            ev.push({ t: 'huella_dejada', jugador: i, casilla: t, carta, reemplaza: vieja });
+          } else e.descarte.push(carta);
+        }
+        if (c.companero >= 0) mover(e, ev, c.companero, 2, 'companeros');
+        for (const j of c.orden) {
+          if (e.pos[j] >= META && !c.llegada.includes(j)) c.llegada.push(j);
+        }
+        if (!c.avisada && c.llegada.length) {
+          c.avisada = true;
+          ev.push({ t: 'ultima_ronda', jugador: c.llegada[0] });
+        }
+        c.t++;
+        c.sub = 'pedir';
+        c.carta = null; c.efectiva = null;
+        // ¿Quedan turnos en la ronda?
+        if (c.t >= c.orden.length) e.etapa = 'fin_ronda';
+        return;
+      }
+
       default:
         throw new ErrorMotor(`Sub-etapa desconocida: ${c.sub}`);
     }
   }
-  return true;
 }
 
-/** Todas las cartas del juego, estén donde estén (manos, mazo, descarte, huellas y cartas en mesa). */
+/** Calcula cuánto avanza una carta con número, anota «en casa», rumbo y compañeros. */
+function valorar(e: Estado, ev: Evento[], i: number, carta: CartaNumero): ReturnType<typeof desglose> {
+  const c = e.ctx;
+  const d = desglose(e.rosa, e.rumbo, e.pos[i], carta);
+  if (d.casa) e.stats.casa++;
+  ev.push({ t: 'valor_carta', jugador: i, carta, base: d.base, casa: d.casa, manda: d.manda, pasos: d.pasos });
+  c.pasos = d.pasos;
+  // Compañeros: mismo número que la última carta con número jugada por otro.
+  const u = e.ultima;
+  if (u && u.jugador !== i && u.carta.n === carta.n) {
+    c.companero = u.jugador;
+    c.pasos += 2;
+    e.stats.comp++;
+    ev.push({ t: 'companeros', jugadores: [u.jugador, i], numero: carta.n });
+  }
+  e.ultima = { jugador: i, carta: { ...carta } };
+  return d;
+}
+
+/** Todas las cartas del juego, estén donde estén (manos, mazo, descarte, huellas y la carta del turno en curso). */
 export function todasLasCartas(e: Estado): Carta[] {
   return [
     ...e.mano.flat(), ...e.mazo, ...e.descarte, ...Object.values(e.huellas),
-    ...e.ctx.originales.filter((c): c is Carta => !!c),
+    ...(e.ctx.carta ? [e.ctx.carta] : []),
   ];
 }
 
 export { paloDeZona, zona };
+export type { Palo };

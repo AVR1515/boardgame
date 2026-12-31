@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CASILLAS, META, N as NC, PALOS, aplicar, crearPartida, paloDeZona, todasLasCartas, valor, zona } from '../src/motor/index.ts';
+import { CASILLAS, META, N as NC, PALOS, aplicar, crearPartida, paloDeZona, todasLasCartas, valor, zona } from '../../src/motor-clasico/index.ts';
 import { G, Mesa, N } from './ayuda.ts';
 
 describe('Datos básicos', () => {

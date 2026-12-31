@@ -1,5 +1,5 @@
-// Constantes y funciones puras de las reglas (portadas de referencia/motor.js).
-import type { Carta, Palo, TipoCasilla, Giro } from './tipos.ts';
+// Constantes y funciones puras de las reglas de Rumbo por turnos.
+import type { Carta, CartaNumero, Giro, Palo, TipoCasilla } from './tipos.ts';
 
 export const PALOS: Palo[] = ['sol', 'mar', 'monte', 'flor'];
 export const GIROS: Giro[] = ['rosa', 'relevo', 'amiga', 'espejo'];
@@ -15,7 +15,10 @@ export const NOMBRE_ZONA = ['Norte', 'Este', 'Sur', 'Oeste'];
 /** Casillas de la ruta. */
 export const N = 32;
 /** Pasos para ganar: dos vueltas. */
-export const META = 64;
+export const META = 96;
+/** Bonos de una carta con número. */
+export const BONO_CASA = 3;
+export const BONO_RUMBO = 2;
 
 const ESPECIALES: Record<number, TipoCasilla> = {
   5: 'adivina',
@@ -36,7 +39,7 @@ export const CASILLAS: TipoCasilla[] = (() => {
 })();
 
 export const esGiro = (c: Carta | null | undefined): c is Extract<Carta, { g: Giro }> => !!c && 'g' in c;
-export const esNumero = (c: Carta | null | undefined): c is Extract<Carta, { k: Palo }> => !!c && 'k' in c;
+export const esNumero = (c: Carta | null | undefined): c is CartaNumero => !!c && 'k' in c;
 
 /** Zona 0 Norte (casillas 29–4), 1 Este (5–12), 2 Sur (13–20), 3 Oeste (21–28). */
 export const zona = (casilla: number): number => ((casilla + 3) % N) >> 3;
@@ -47,10 +50,11 @@ export const zona = (casilla: number): number => ((casilla + 3) % N) >> 3;
  */
 export const paloDeZona = (rosa: number, z: number): Palo => PALOS[(z - rosa + 8) % 4];
 
-/** Valor de una carta con número para quien está en `pos`: +3 si es el palo de su zona. */
-export const valor = (rosa: number, pos: number, c: Carta): number =>
-  esGiro(c) ? 0 : c.n + (paloDeZona(rosa, zona(pos)) === c.k ? 3 : 0);
+/** Lo que avanza una carta con número jugada desde `pos`: su número, +3 si es el palo de tu zona, +2 si es el palo que manda. */
+export function desglose(rosa: number, rumbo: Palo | null, pos: number, c: CartaNumero): { base: number; casa: boolean; manda: boolean; pasos: number } {
+  const casa = paloDeZona(rosa, zona(pos)) === c.k;
+  const manda = c.k === rumbo;
+  return { base: c.n, casa, manda, pasos: c.n + (casa ? BONO_CASA : 0) + (manda ? BONO_RUMBO : 0) };
+}
 
-/** Fuerza para comparar: el palo que manda suma 20; los giros valen −1. */
-export const fuerza = (rosa: number, rumbo: Palo | null, pos: number, c: Carta): number =>
-  esGiro(c) ? -1 : (c.k === rumbo ? 20 : 0) + valor(rosa, pos, c);
+export const pasosDe = (rosa: number, rumbo: Palo | null, pos: number, c: CartaNumero): number => desglose(rosa, rumbo, pos, c).pasos;

@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "tipos": "tsc --noEmit",
-    "simular": "node --experimental-strip-types scripts/simular.ts"
+    "simular": "node --experimental-strip-types scripts/simular.ts",
+    "simular:clasico": "node --experimental-strip-types scripts/simular-clasico.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.1",

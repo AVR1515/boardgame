@@ -17,8 +17,16 @@ export function frase(ev: Evento, nombres: string[], yo: number | null = 0): str
   switch (ev.t) {
     case 'ronda_inicio':
       return `Ronda ${ev.ronda}: manda ${NOMBRE_PALO[ev.rumbo]}.`;
-    case 'cartas_reveladas':
-      return ev.jugadas.map((j) => `${nom(j.jugador)}: ${nombreCarta(j.carta)}`).join('. ') + '.';
+    case 'turno':
+      return ev.jugador === yo ? 'Es tu turno.' : `Turno de ${nombres[ev.jugador]}.`;
+    case 'carta_jugada':
+      return `${v(ev.jugador, 'juegas', 'juega')} ${nombreCarta(ev.carta)}.`;
+    case 'valor_carta': {
+      const extras = [ev.casa ? 'en casa +3' : '', ev.manda ? 'manda +2' : ''].filter(Boolean).join(', ');
+      return `${v(ev.jugador, 'avanzas', 'avanza')} ${ev.pasos}${extras ? ` (${extras})` : ''}.`;
+    }
+    case 'descanso':
+      return `${v(ev.jugador, 'descansas', 'descansa')}: cambia${ev.jugador === yo ? 's' : ''} toda ${ev.jugador === yo ? 'tu' : 'su'} mano y avanza${ev.jugador === yo ? 's' : ''} 1.`;
     case 'giro_rosa':
       return `${v(ev.jugador, 'giras', 'gira')} la rosa: ${NOMBRE_PALO[ev.palo]} apunta al ${NOMBRE_ZONA[ev.zona]}.`;
     case 'mano_amiga':
@@ -26,17 +34,13 @@ export function frase(ev: Evento, nombres: string[], yo: number | null = 0): str
     case 'relevo':
       return `${v(ev.jugador, 'cambias', 'cambia')} de lugar con ${ev.con === yo ? 'tú' : nombres[ev.con]}.`;
     case 'relevo_sin_efecto':
-      return `${v(ev.jugador, 'vas', 'va')} al frente, así que el Relevo no hace nada.`;
+      return `${v(ev.jugador, 'vas', 'va')} al frente, así que el Relevo solo avanza 1.`;
     case 'espejo':
-      return `${v(ev.jugador, 'copias', 'copia')} el ${nombreCarta(ev.carta)}.`;
+      return `${v(ev.jugador, 'copias', 'copia')} el ${nombreCarta(ev.carta)} de ${ev.de === yo ? 'ti' : nombres[ev.de]}.`;
     case 'espejo_sin_carta':
-      return 'No hay carta que copiar con el Espejo.';
-    case 'en_casa':
-      return `${v(ev.jugador, 'juegas', 'juega')} en casa: el ${ev.base} vale ${ev.valor}.`;
+      return 'No hay carta que copiar con el Espejo: avanza 1.';
     case 'companeros':
       return `Compañeros de viaje: ${lista(ev.jugadores)} avanzan 2 más.`;
-    case 'ronda_ganada':
-      return `${v(ev.jugador, 'ganas', 'gana')} la ronda.`;
     case 'huella_dejada':
       return `${v(ev.jugador, 'dejas', 'deja')} una huella: ${nombreCarta(ev.carta)}.`;
     case 'avance':
@@ -46,11 +50,11 @@ export function frase(ev: Evento, nombres: string[], yo: number | null = 0): str
     case 'retroceso':
       return `${v(ev.jugador, 'retrocedes', 'retrocede')} 2 pasos.`;
     case 'adivina_prediccion':
-      return `${v(ev.jugador, 'predices', 'predice')} que ${ev.de === yo ? 'jugarás' : nombres[ev.de] + ' jugará'} ${NOMBRE_PALO[ev.palo]}.`;
+      return `${v(ev.jugador, 'dices', 'dice')} que ${ev.de === yo ? 'tienes' : nombres[ev.de] + ' tiene'} cartas de ${NOMBRE_PALO[ev.palo]}.`;
     case 'adivina_resultado':
       return ev.acierto
-        ? `${v(ev.jugador, 'adivinaste', 'adivinó')}: ${ev.de === yo ? 'jugaste' : nombres[ev.de] + ' jugó'} ${NOMBRE_PALO[ev.palo]}. Le ${ev.jugador === yo ? 'robas' : 'roba'} 2 pasos.`
-        : `${v(ev.jugador, 'fallaste', 'falló')} la adivinanza.`;
+        ? `${v(ev.jugador, 'aciertas', 'acierta')} y ${ev.jugador === yo ? 'le robas' : 'le roba'} 2 pasos.`
+        : `${v(ev.jugador, 'fallas', 'falla')} la adivinanza.`;
     case 'duelo': {
       if (ev.ganador === null) return `Duelo empatado entre ${nom(ev.retador)} y ${nom(ev.rival)}.`;
       const x = esGiro(ev.cartaRetador) ? 0 : ev.cartaRetador.n, y = esGiro(ev.cartaRival) ? 0 : ev.cartaRival.n;
@@ -58,6 +62,8 @@ export function frase(ev: Evento, nombres: string[], yo: number | null = 0): str
     }
     case 'huella_recogida':
       return `${v(ev.jugador, 'recoges', 'recoge')} la huella: ${nombreCarta(ev.recogida)}.`;
+    case 'ultima_ronda':
+      return `¡${ev.jugador === yo ? 'Llegaste' : nombres[ev.jugador] + ' llegó'} a la meta! Es la última ronda: los demás juegan su turno.`;
     case 'rosa_cuarto':
       return 'La rosa gira un cuarto.';
     case 'partida_terminada':

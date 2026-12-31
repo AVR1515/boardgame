@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   aplicar, crearAzar, crearPartida, decidir, frase, jugarPartida, todasLasCartas, vistaPara, META,
-} from '../src/motor/index.ts';
-import type { Estado } from '../src/motor/index.ts';
+} from '../../src/motor-clasico/index.ts';
+import type { Estado } from '../../src/motor-clasico/index.ts';
 
 const mediana = (a: number[]) => { const s = a.slice().sort((x, y) => x - y); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
 

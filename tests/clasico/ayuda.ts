@@ -1,5 +1,5 @@
-import { aplicar, crearPartida, decidir, vistaPara, crearAzar } from '../src/motor/index.ts';
-import type { Carta, Estado, Evento, Palo, Giro } from '../src/motor/index.ts';
+import { aplicar, crearPartida, decidir, vistaPara, crearAzar } from '../../src/motor-clasico/index.ts';
+import type { Carta, Estado, Evento, Palo, Giro } from '../../src/motor-clasico/index.ts';
 
 let nid = 1000;
 export const N = (k: Palo, n: number): Carta => ({ id: nid++, k, n });
