@@ -57,6 +57,9 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Dificultad de rivales = probabilidad de escoger carta al azar: fácil 50 %, normal 20 %, difícil 0 % (la difícil es el bot de referencia). *Pendiente de confirmar.*
 - Duelo: las dos cartas se piden a la vez (no importa el orden; mismo resultado que el original).
 
+## Jugadores
+- El motor admite de **2 a 6** jugadores (cambio pedido por el usuario tras la fase 4; antes 3–6). Con 2 las reglas no cambian: el 1.º de la ronda gana 5 pasos y el 2.º 3. Simulación de 1,000 partidas con 2 jugadores: todas terminan, mediana 14 rondas, asientos 52.6 % / 47.4 %.
+
 ## Dudas abiertas sobre las reglas
 - **Desempate final:** `motor.js` mide la carta más fuerte con la rosa ya girada y las posiciones finales, no las de la comparación. Se portó igual (fiel); se propone medirla al comparar.
 - Caso extremo sin cartas para reponer (mazo y descarte vacíos): el motor lo tolera (mano con menos de 4), pero no ocurre en 10,000+ partidas simuladas.

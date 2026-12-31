@@ -17,7 +17,7 @@ function verificarInvariantes(e: Estado) {
 }
 
 describe('Invariantes en partidas completas', () => {
-  for (const np of [3, 4, 5, 6]) {
+  for (const np of [2, 3, 4, 5, 6]) {
     it(`${np} jugadores: siempre 48 cartas, manos de 4, y la partida termina`, () => {
       for (let s = 1; s <= 40; s++) {
         const r = jugarPartida({ np, semilla: s, azar: Array(np).fill(0.3), alCambiar: (e) => verificarInvariantes(e) });

@@ -129,7 +129,7 @@ function App() {
       <h1>Rumbo · Laboratorio del motor</h1>
       <p className="sub">Fase 1: las reglas funcionando, sin 3D. Juegas como «Tú» contra rivales automáticos.</p>
       <div className="fila">
-        <label>Jugadores <select value={np} onChange={(x) => setNp(+x.target.value)}>{[3, 4, 5, 6].map((n) => <option key={n}>{n}</option>)}</select></label>
+        <label>Jugadores <select value={np} onChange={(x) => setNp(+x.target.value)}>{[2, 3, 4, 5, 6].map((n) => <option key={n}>{n}</option>)}</select></label>
         <label>Dificultad <select value={dif} onChange={(x) => setDif(x.target.value as Dificultad)}><option value="facil">Fácil</option><option value="normal">Normal</option><option value="dificil">Difícil</option></select></label>
         <button onClick={reiniciar}>Partida nueva</button>
       </div>

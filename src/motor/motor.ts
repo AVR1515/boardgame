@@ -21,7 +21,7 @@ const rango = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
 
 export function crearPartida(config: Config): Resultado {
   const { np, semilla } = config;
-  if (!Number.isInteger(np) || np < 3 || np > 6) throw new ErrorMotor('Rumbo se juega de 3 a 6 jugadores.');
+  if (!Number.isInteger(np) || np < 2 || np > 6) throw new ErrorMotor('Rumbo se juega de 2 a 6 jugadores.');
   const e: Estado = {
     version: 1, np, semilla, rng: semilla | 0, etapa: 'inicio_ronda', ronda: 0,
     pos: rango(np).map(() => 0), mano: rango(np).map(() => []), mazo: [], descarte: [], mazoRumbo: [],

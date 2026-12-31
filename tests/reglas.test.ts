@@ -54,7 +54,7 @@ describe('Datos básicos', () => {
   });
 
   it('solo se juega de 3 a 6', () => {
-    expect(() => crearPartida({ np: 2, semilla: 1 })).toThrow();
+    expect(() => crearPartida({ np: 1, semilla: 1 })).toThrow();
     expect(() => crearPartida({ np: 7, semilla: 1 })).toThrow();
   });
 });

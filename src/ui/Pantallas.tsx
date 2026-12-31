@@ -18,7 +18,7 @@ export function Inicio() {
       <div className="acciones">
         <button className="gran prim" onClick={() => { activarAudio(); poner({ pantalla: 'preparar' }); }}>Jugar</button>
       </div>
-      <p className="pie">3 a 6 jugadores · sin dados</p>
+      <p className="pie">2 a 6 jugadores · sin dados</p>
     </main>
   );
 }
@@ -34,8 +34,8 @@ export function Preparar() {
       <h2>Preparar la partida</h2>
       <fieldset>
         <legend>¿Cuántos jugadores?</legend>
-        <div className="seg">{[3, 4, 5, 6].map((n) => <button key={n} className={np === n ? 'on' : ''} aria-pressed={np === n} onClick={() => setNp(n)}>{n}</button>)}</div>
-        <p className="nota">Tú y {np - 1} rivales automáticos.</p>
+        <div className="seg">{[2, 3, 4, 5, 6].map((n) => <button key={n} className={np === n ? 'on' : ''} aria-pressed={np === n} onClick={() => setNp(n)}>{n}</button>)}</div>
+        <p className="nota">{np === 2 ? "Tú y un rival automático." : `Tú y ${np - 1} rivales automáticos.`}</p>
       </fieldset>
       <fieldset>
         <legend>Tu viajero</legend>

@@ -22,7 +22,7 @@ Están en `referencia/`. Míralos todos antes de escribir código.
 
 ## 3. Reglas
 
-**Meta:** ser el primero en dar dos vueltas a una ruta de 32 casillas (64 pasos). De 3 a 6 jugadores. No hay dados.
+**Meta:** ser el primero en dar dos vueltas a una ruta de 32 casillas (64 pasos). De 2 a 6 jugadores (ampliado desde 3–6). No hay dados.
 
 **Cartas**
 - Mazo principal, 48 cartas: 36 con número (del 1 al 9 en cuatro palos: Sol, Mar, Monte y Flor) y 12 giros (tres de cada uno).

@@ -23,5 +23,6 @@ function bloque(titulo: string, np: number, azar: number[]) {
 
 bloque('4 rivales automáticos (difícil)', 4, [0, 0, 0, 0]);
 bloque('Asiento 0 escoge carta al azar contra 3 rivales (difícil)', 4, [1, 0, 0, 0]);
+bloque('2 jugadores', 2, [0, 0]);
 bloque('3 jugadores', 3, [0, 0, 0]);
 bloque('6 jugadores', 6, [0, 0, 0, 0, 0, 0]);
