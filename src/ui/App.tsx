@@ -9,6 +9,7 @@ import { activarAudio, ajustesSonido, musica } from '../director/sonido.ts';
 import { reloj } from '../director/tiempo.ts';
 import { Inicio, Panel, Pausa, Preparar, Resultados } from './Pantallas.tsx';
 import { Tutor } from './Tutor.tsx';
+import { GiraPantalla, bloquearHorizontal, useVertical } from './GiraPantalla.tsx';
 import { Hud } from './Hud.tsx';
 import { Mano } from './Mano.tsx';
 import { Mesa, Superposiciones } from './Mesa.tsx';
@@ -50,11 +51,12 @@ export function App() {
   const bajarCalidad = () => { const c = useAjustes.getState().calidad; useAjustes.getState().fijar({ calidad: c === 'alta' ? 'media' : 'baja' }); };
   const ocupado = useAjustes((s) => s.ocupado);
   const toque = useRef<{ x: number; y: number } | null>(null);
+  const vertical = useVertical();
 
   useEffect(() => { reloj.velocidad = velocidad === 'rapida' ? 2.2 : 1; document.documentElement.style.setProperty('--vel', String(reloj.velocidad)); }, [velocidad]);
   useEffect(() => { ajustesSonido.activo = sonido; ajustesSonido.musica = musicaOn; ajustesSonido.vibrar = vibrar; musica(sonido && musicaOn); }, [sonido, musicaOn, vibrar]);
   useEffect(() => {
-    const f = () => activarAudio();
+    const f = () => { activarAudio(); bloquearHorizontal(); };
     window.addEventListener('pointerdown', f, { once: true });
     window.addEventListener('keydown', f, { once: true });
     return () => { window.removeEventListener('pointerdown', f); window.removeEventListener('keydown', f); };
@@ -96,6 +98,7 @@ export function App() {
       {pausa && <Pausa />}
       <Panel />
       {pantalla === 'resultados' && <Resultados />}
+      {vertical && <GiraPantalla />}
     </div>
   );
 }

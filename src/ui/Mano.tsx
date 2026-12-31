@@ -75,7 +75,7 @@ export function Mano() {
     <section className="panel-mano" aria-label="Tu mano">
       {cubierta && activo !== null && (
         <div className="pasa-telefono" role="group" aria-label="Cambio de jugador">
-          <p>Pásale el teléfono a</p>
+          <p>Pásale el dispositivo a</p>
           <b>{NOMBRES[activo]}</b>
           <button className="gran prim" onClick={() => poner({ listo: activo })}>Soy {NOMBRES[activo]}: ver mis cartas</button>
         </div>

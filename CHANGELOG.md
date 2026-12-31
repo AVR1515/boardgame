@@ -6,7 +6,14 @@ Formato `vMAYOR.MENOR.PARCHE`. La versión actual se ve en la app (pantalla de i
 - **MENOR** (v0.8.0, v0.9.0…): funciones o mejoras visibles nuevas, o un cambio de reglas aprobado.
 - **PARCHE** (v0.7.1, v0.7.2…): correcciones y ajustes pequeños.
 
-## v0.7.0 — Rediseño realista (versión actual)
+## v0.8.0 — Solo horizontal, sin desplazarse (versión actual)
+- Tablet y teléfono: el juego se ve solo en horizontal. En vertical aparece «Gira el dispositivo» y la partida queda en pausa (Android instalado bloquea la orientación; iOS no lo permite).
+- Pantallas rediseñadas para aprovechar el ancho y no necesitar desplazarse: inicio, preparar partida (dos columnas, botones arriba), pausa y ajustes, resultados.
+- Teléfono horizontal: la mano va en una columna a la derecha y el tablero ocupa el resto; la cámara encuadra en el espacio libre.
+- Respeta las zonas seguras laterales (muesca) en iPhone y iPad.
+- Texto «dispositivo» en lugar de «teléfono».
+
+## v0.7.0 — Rediseño realista
 - Mesa de madera, tablero de cartón impreso con marco de nogal, rosa de latón, puertas de madera, luz cálida y reflejos suaves.
 - Cartas nuevas con arte detallado (papel con grano, marco, índices en las esquinas, emblemas con volumen, dorso ornamental).
 - Fichas convertidas en peones de mesa que solo cambian de color (violeta, marfil, naranja, azul, rosa, turquesa).

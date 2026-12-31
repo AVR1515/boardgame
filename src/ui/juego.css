@@ -152,12 +152,6 @@ legend { font:800 16px Figtree, sans-serif; margin:0 auto 8px; }
 .ranking .pos { font:900 16px Fraunces, sans-serif; width:42px; } .ranking small { margin-left:auto; opacity:.8; }
 .resultados { background:rgba(23,35,63,.35); }
 
-@media (max-height: 540px) and (orientation: landscape) {
-  .hud { flex-direction:row; flex-wrap:wrap; align-items:flex-start; }
-  .jugadores { display:flex; gap:6px 12px; flex-wrap:wrap; }
-  .abajo { right:0; left:auto; width:min(62%, 560px); }
-  .leyenda { font-size:13px; }
-}
 @media (prefers-reduced-motion: reduce) { .slot, .mc, .volteo, .rumbo-carta, .nube { animation-duration:.01s; transition-duration:.01s; } }
 
 .elige-viajero { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
@@ -208,3 +202,95 @@ legend { font:800 16px Figtree, sans-serif; margin:0 auto 8px; }
 .avisos .nota { text-align:center; margin:0; }
 
 .scroll:focus-visible { outline:3px solid var(--tinta); outline-offset:2px; }
+
+/* ══ Diseño horizontal (tablet, teléfono y computadora). El juego no tiene versión vertical. ══ */
+:root { --lado-i:env(safe-area-inset-left); --lado-d:env(safe-area-inset-right); }
+.hud { padding-left:max(10px, var(--lado-i)); padding-right:max(10px, var(--lado-d)); }
+
+/* Inicio: marca a la izquierda, botones a la derecha */
+.pantalla.inicio { flex-direction:row; gap:clamp(24px, 7vw, 96px); }
+.pantalla.inicio .portada { position:relative; display:flex; flex-direction:column; align-items:center; }
+.logo { font-size:clamp(52px, 22vh, 150px); }
+.lema { font-size:clamp(14px, 3.2vh, 22px); margin-bottom:clamp(8px, 2vh, 18px); }
+.pantalla.inicio .acciones.col { width:min(42vw, 320px); }
+
+/* Preparar: dos columnas y los botones arriba, para que todo quepa sin desplazarse */
+.pantalla.preparar { justify-content:flex-start; align-items:stretch; text-align:left; gap:clamp(6px, 2vh, 16px);
+  padding:max(10px, env(safe-area-inset-top)) max(20px, var(--lado-d)) max(10px, env(safe-area-inset-bottom)) max(20px, var(--lado-i)); }
+.prep-cab { display:flex; justify-content:space-between; align-items:center; gap:12px; flex:none; }
+.prep-cab h2 { font-size:clamp(20px, 4.4vh, 30px); }
+.prep-cab .acciones { flex-wrap:nowrap; gap:10px; }
+.prep-cols { flex:1; min-height:0; display:grid; grid-template-columns:1.15fr 1fr; gap:clamp(16px, 4vw, 56px); align-content:center; align-items:start; width:min(100%, 1000px); margin:0 auto; }
+.prep-col { display:flex; flex-direction:column; gap:clamp(8px, 2.4vh, 18px); min-width:0; }
+.pantalla.preparar fieldset { width:100%; }
+.pantalla.preparar legend { margin:0 0 clamp(4px, 1vh, 8px); text-align:left; float:none; padding:0; }
+.pantalla.preparar .seg { justify-content:flex-start; }
+.pantalla.preparar .nota { margin:4px 0 0; }
+.dif { grid-template-columns:repeat(3, 1fr); }
+.dif button { min-height:clamp(44px, 9vh, 64px); } .dif button small { font-size:clamp(10px, 1.7vh, 13px); line-height:1.15; }
+.elige-viajero button { min-height:clamp(72px, 17vh, 120px); }
+.retrato { width:clamp(34px, 8vh, 60px); height:clamp(40px, 9.6vh, 72px); }
+@media (max-height:480px) {
+  .seg button { min-width:44px; min-height:44px; font-size:18px; }
+  .pantalla.preparar .nota { display:none; }
+  .gran { min-height:44px; padding:0 20px; font-size:16px; }
+  .dif button b { font-size:14px; }
+}
+
+/* Ajustes y pausa: botones en dos columnas */
+.ajustes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ajustes fieldset, .ajustes .version { grid-column:1 / -1; width:100%; }
+.hoja.ancha { width:min(100%, 760px); max-height:96vh; padding:14px 18px; gap:8px; }
+.hoja.pausa { width:min(100%, 800px); display:grid; grid-template-columns:minmax(200px, .8fr) 1.6fr; gap:18px; align-items:start; padding:16px 18px; max-height:96vh; overflow:auto; }
+.pausa-izq { display:flex; flex-direction:column; gap:8px; align-items:stretch; }
+.scroll { max-height:calc(100vh - 150px); }
+.reglas { columns:2 280px; column-gap:28px; }
+.reglas h3 { break-after:avoid; } .reglas ol, .reglas ul, .reglas .giros li { break-inside:avoid; }
+
+/* Resultados: el ranking a un lado, los botones al otro */
+.resultados { place-items:center; }
+.resultados .hoja { flex-direction:row; align-items:center; width:min(100%, 680px); gap:18px; margin-bottom:0; padding:14px 18px; }
+.res-izq { display:flex; flex-direction:column; gap:8px; min-width:180px; }
+.resultados .ranking { flex:1; }
+
+/* Aviso de girar el dispositivo */
+.gira { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#2A1D15; color:#F6E3A1; text-align:center; padding:32px; }
+.gira b { font:800 26px Fraunces, sans-serif; } .gira p { margin:0; max-width:320px; font-size:16px; line-height:1.4; color:#EDE0BE; }
+.gira-icono { transform-origin:60px 60px; animation:gira-gira 2.6s ease-in-out infinite; }
+@keyframes gira-gira { 0%, 20% { transform:rotate(0); } 60%, 100% { transform:rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .gira-icono { animation:none; transform:rotate(-90deg); } }
+
+/* ══ Pantallas bajas (teléfono horizontal): la mano va en una columna a la derecha y el tablero ocupa el resto ══ */
+@media (max-height:540px) {
+  :root { --colw:clamp(190px, 26vw, 260px); --cw:min(calc(var(--colw) / 2 - 16px), calc((100vh - 130px) / 2.9)); }
+  .hud { right:calc(var(--colw) + var(--lado-d)); padding-top:max(6px, env(safe-area-inset-top)); gap:4px; }
+  .chip { min-height:40px; font-size:13px; padding:0 8px; }
+  .icono { min-width:40px; min-height:40px; }
+  .jugadores { padding:3px 8px; grid-template-columns:repeat(auto-fit, minmax(92px, 1fr)); font-size:11.5px; gap:2px 8px; }
+  .jv { font-size:10px; }
+  .leyenda { position:fixed; left:max(12px, var(--lado-i)); bottom:max(8px, env(safe-area-inset-bottom)); max-width:calc(100vw - var(--colw) - 32px); min-height:30px; font-size:13px; padding:4px 12px; z-index:3; }
+  .abajo { display:contents; }
+  .panel-mano { position:absolute; top:0; right:0; bottom:0; width:calc(var(--colw) + var(--lado-d)); justify-content:center; gap:6px;
+    padding:max(8px, env(safe-area-inset-top)) max(8px, var(--lado-d)) max(8px, env(safe-area-inset-bottom)) 8px; background:linear-gradient(to right, rgba(42,29,21,.9), #2A1D15 22%); z-index:3; }
+  .decision { width:100%; padding:6px 8px; gap:4px; border-radius:14px; }
+  .pregunta { font-size:12.5px; line-height:1.2; }
+  .decision .op { min-height:40px; padding:0 10px; font-size:13px; }
+  .mano { display:grid; grid-template-columns:repeat(2, var(--cw)); gap:calc(var(--cw) * .1); justify-content:center; padding-top:calc(var(--cw) * .1); }
+  .mesa { position:absolute; left:0; right:calc(var(--colw) + var(--lado-d)); bottom:46px; z-index:3; pointer-events:none; --pw:min(calc(var(--cw) * .56), calc((100vw - var(--colw) - 24px) / var(--n, 4) - 6px)); }
+  .tutor { position:absolute; top:max(100px, calc(env(safe-area-inset-top) + 96px)); left:max(12px, var(--lado-i)); width:min(calc(100vw - var(--colw) - 32px), 360px); margin:0; padding:6px 10px; z-index:3; }
+  .tutor p { font-size:12.5px; }
+  .pasa-telefono { padding:10px; gap:4px; } .pasa-telefono b { font-size:22px; } .pasa-telefono p { font-size:12.5px; }
+  .saltar { right:calc(var(--colw) + 10px); }
+  .historial { top:56px; max-height:calc(100vh - 70px); right:calc(var(--colw) + 8px); }
+  .hoja.pausa { grid-template-columns:minmax(180px, .8fr) 1.6fr; padding:10px 14px; gap:12px; }
+  .hoja h2, .pausa-izq h2 { font-size:22px; }
+  .ajustes > button { min-height:42px; } .seg.ancha button { min-height:42px; }
+  .logo { font-size:clamp(48px, 24vh, 110px); }
+}
+@media (min-height:700px) {
+  .pantalla.preparar legend { font-size:19px; }
+  .pantalla.preparar .seg button { min-width:66px; min-height:60px; font-size:26px; }
+  .pantalla.preparar .nota { font-size:15px; }
+  .dif button b { font-size:17px; } .dif button small { font-size:13px; }
+  .elige-viajero button { font-size:16px; }
+}

@@ -14,6 +14,12 @@ type Modo =
   | { t: 'rosa' }
   | { t: 'enfocar'; p: THREE.Vector3; d: number; polar: number };
 
+/** Espacio que tapan los controles: en pantallas bajas la mano va en una columna a la derecha y el HUD arriba. */
+function reserva(w: number, h: number): { der: number; arriba: number; corta: boolean } {
+  if (h > 540) return { der: 0, arriba: 0, corta: false };
+  return { der: Math.min(260, Math.max(190, w * 0.26)), arriba: 90, corta: true };
+}
+
 export function Camara() {
   const controles = useRef<OrbitImpl>(null);
   const modo = useRef<Modo>({ t: 'general' });
@@ -26,8 +32,9 @@ export function Camara() {
   // El tablero se sube un poco para dejar sitio a los controles de abajo (más en pantallas verticales).
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
-    const vertical = size.width / size.height < 0.85;
-    cam.setViewOffset(size.width, size.height, 0, Math.round(size.height * (vertical ? 0.16 : size.height >= 700 ? 0.13 : 0.07)), size.width, size.height);
+    const r = reserva(size.width, size.height);
+    // Se desplaza la vista para centrar el tablero en el espacio que dejan los controles.
+    cam.setViewOffset(size.width, size.height, Math.round(r.der / 2), Math.round(size.height * (size.height >= 700 ? 0.13 : 0.07) + (r.corta ? -r.arriba / 2 - size.height * 0.07 : 0)), size.width, size.height);
     cam.updateProjectionMatrix();
     return () => { cam.clearViewOffset(); cam.updateProjectionMatrix(); };
   }, [camera, size.width, size.height]);
@@ -45,10 +52,11 @@ export function Camara() {
   /** Distancia a la que cabe todo el tablero según la forma de la pantalla. */
   const distanciaGeneral = () => {
     const cam = camera as THREE.PerspectiveCamera;
-    const aspecto = size.width / size.height;
+    const r = reserva(size.width, size.height);
+    const aspecto = (size.width - r.der) / size.height;
     const tg = Math.tan((cam.fov * Math.PI) / 360);
     // En pantallas bajas (computadora, tablet horizontal) los controles ocupan buena parte del alto: el tablero debe caber en lo que queda.
-    const libre = THREE.MathUtils.clamp((size.height - 300) / size.height, 0.6, 1);
+    const libre = THREE.MathUtils.clamp((size.height - (r.corta ? r.arriba : 300)) / size.height, 0.5, 1);
     return Math.max(14.8 / (tg * aspecto), 13.2 / (tg * libre)) * 1.04;
   };
 
