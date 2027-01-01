@@ -147,10 +147,10 @@ describe('motor por turnos', () => {
 
 
 describe('tablero de dos anillos y casillas de acción', () => {
-  it('el anillo exterior tiene 32 casillas, el interior 24 y la meta está después', () => {
+  it('el anillo exterior tiene 40 casillas, el interior 32 y la meta está después', () => {
     expect(CASILLAS).toHaveLength(N);
     expect(CASILLAS_INT).toHaveLength(N_INT);
-    expect(META).toBe(N + N_INT);
+    expect([N, N_INT, META]).toEqual([40, 32, 72]);
     expect(tipoCasilla(0)).toBe('salida');
     expect(tipoCasilla(N)).toBe(CASILLAS_INT[0]);
     expect(tipoCasilla(META)).toBe('meta');
@@ -158,13 +158,17 @@ describe('tablero de dos anillos y casillas de acción', () => {
     expect(vuelta(N)).toBe(2);
   });
 
-  it('las zonas del anillo interior están alineadas con las de afuera', () => {
-    // Norte = casillas 29–4 por fuera; por dentro 21–23 y 0–2.
+  it('las zonas tienen el mismo tamaño y las del anillo interior están alineadas con las de afuera', () => {
+    const fuera = [0, 0, 0, 0], dentro = [0, 0, 0, 0];
+    for (let p = 0; p < N; p++) fuera[zona(p)]++;
+    for (let p = N; p < META; p++) dentro[zona(p)]++;
+    expect(fuera).toEqual([10, 10, 10, 10]);
+    expect(dentro).toEqual([8, 8, 8, 8]);
     expect(zona(0)).toBe(0);
     expect(zona(N)).toBe(0); // entrada al interior, también Norte
-    expect(zona(N + 3)).toBe(1);
-    expect(zona(N + 9)).toBe(2);
-    expect(zona(N + 15)).toBe(3);
+    expect(zona(N + 5)).toBe(1);
+    expect(zona(N + 13)).toBe(2);
+    expect(zona(N + 21)).toBe(3);
     expect(zona(META)).toBe(0);
   });
 

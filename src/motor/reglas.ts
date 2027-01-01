@@ -13,10 +13,10 @@ export const NOMBRE_GIRO: Record<Giro, string> = {
 export const NOMBRE_ZONA = ['Norte', 'Este', 'Sur', 'Oeste'];
 
 /** Casillas del anillo exterior (vuelta 1). */
-export const N = 32;
+export const N = 40;
 /** Casillas del anillo interior (vuelta 2). */
-export const N_INT = 24;
-/** Pasos para ganar: la posición 0..31 es el anillo exterior, 32..55 el interior y 56 la meta. */
+export const N_INT = 32;
+/** Pasos para ganar: la posición 0..39 es el anillo exterior, 40..71 el interior y 72 la meta. */
 export const META = N + N_INT;
 /** Fichas de vida con las que empieza cada jugador. */
 export const FICHAS_INICIALES = 5;
@@ -25,28 +25,30 @@ export const BONO_CASA = 3;
 export const BONO_RUMBO = 2;
 
 const SITIO_EXT: Record<number, TipoCasilla> = {
-  5: 'adivina', 16: 'adivina', 27: 'adivina',
-  9: 'atajo', 22: 'atajo',
-  13: 'duelo', 29: 'duelo',
-  3: 'brisa', 19: 'brisa',
-  7: 'mercado',
-  11: 'suerte', 24: 'suerte',
-  14: 'tormenta', 30: 'tormenta',
-  15: 'fuente',
-  18: 'peaje',
-  21: 'niebla',
-  25: 'faro',
+  3: 'brisa', 24: 'brisa',
+  6: 'adivina', 20: 'adivina', 34: 'adivina',
+  9: 'mercado',
+  11: 'atajo', 28: 'atajo',
+  12: 'faro',
+  14: 'suerte', 30: 'suerte',
+  16: 'duelo', 38: 'duelo',
+  18: 'tormenta', 36: 'tormenta',
+  22: 'fuente',
+  26: 'peaje',
+  32: 'niebla',
 };
 const SITIO_INT: Record<number, TipoCasilla> = {
-  1: 'brisa', 23: 'brisa',
+  1: 'brisa', 31: 'brisa',
   3: 'tormenta', 21: 'tormenta',
-  5: 'duelo',
+  5: 'duelo', 23: 'duelo',
   7: 'suerte', 19: 'suerte',
   9: 'atajo',
   11: 'niebla',
   13: 'fuente',
-  15: 'adivina',
+  15: 'adivina', 27: 'adivina',
   17: 'peaje',
+  25: 'mercado',
+  29: 'faro',
 };
 
 function anillo(n: number, sitios: Record<number, TipoCasilla>, conSalida: boolean): TipoCasilla[] {
@@ -84,14 +86,14 @@ export const esGiro = (c: Carta | null | undefined): c is Extract<Carta, { g: Gi
 export const esNumero = (c: Carta | null | undefined): c is CartaNumero => !!c && 'k' in c;
 
 /**
- * Zona de una posición (0 Norte, 1 Este, 2 Sur, 3 Oeste). Exterior: Norte = casillas 29–4, Este 5–12, Sur 13–20, Oeste 21–28.
- * Interior: cuatro zonas de 6 casillas, alineadas con las de afuera (la meta cuenta como la última casilla).
+ * Zona de una posición (0 Norte, 1 Este, 2 Sur, 3 Oeste). Exterior (40): Norte = casillas 36–5 (la salida queda casi al centro),
+ * Este 6–15, Sur 16–25, Oeste 26–35. Interior (32): cuatro zonas de 8 alineadas con las de afuera (Norte = 28–31 y 0–3);
+ * la meta cuenta como la última casilla.
  */
 export const zona = (pos: number): number => {
-  if (pos < N) return ((pos + 3) % N) >> 3;
+  if (pos < N) return Math.floor(((pos + N / 8 - 1) % N) / (N / 4));
   const k = Math.min(pos - N, N_INT - 1);
-  const por = N_INT / 4;
-  return Math.floor(((k + por / 2) % N_INT) / por);
+  return Math.floor(((k + N_INT / 8) % N_INT) / (N_INT / 4));
 };
 
 /**

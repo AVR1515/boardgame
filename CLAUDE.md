@@ -47,9 +47,9 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Director: eventos `turno`, `carta_jugada`, `valor_carta`, `descanso` (nuevos); `visual.turno` marca de quién es el turno.
 
 ## Dos anillos (v0.12.0, motor listo; escena 3D pendiente)
-- Posición absoluta `pos`: 0–31 anillo exterior (`CASILLAS`), 32–55 interior (`CASILLAS_INT`, `N_INT = 24`), `META = 56`. `tipoCasilla(pos)`, `vuelta(pos)`, `zona(pos)` (absoluta; el interior tiene 4 zonas de 6). Las huellas y eventos con `casilla` usan `pos` absoluta.
+- Posición absoluta `pos`: 0–39 anillo exterior (`CASILLAS`, `N = 40`), 40–71 interior (`CASILLAS_INT`, `N_INT = 32`), `META = 72`. `tipoCasilla(pos)`, `vuelta(pos)`, `zona(pos)` (absoluta; exterior: 4 zonas de 10, interior: 4 de 8). Las huellas y eventos con `casilla` usan `pos` absoluta.
 - Casillas nuevas: brisa, fuente, mercado (pregunta `mercado`), faro (evento privado `faro` con `para`), tormenta (`retroceso`), niebla (`salta` → `turno_perdido`), peaje (descarta la carta más alta), suerte (`SUERTES`, `mazoSuerte`). Estado `version: 3`; guardado `v: 4`.
-- Medición (500 partidas): ≈6 rondas por partida; ver «Dudas abiertas».
+- Medición (500 partidas): ≈8 rondas por partida (2 jugadores ≈7, casi siempre ganan por fichas).
 
 ## Cómo funcionaba el motor clásico (`src/motor-clasico`)
 - `crearPartida({np, semilla})` y `aplicar(estado, {tipo:'responder', jugador, valor})`.
@@ -88,6 +88,6 @@ Versión: se cambia en `package.json` (formato `0.7.0`; la app la muestra como `
 - El motor admite de **2 a 6** jugadores (cambio pedido por el usuario tras la fase 4; antes 3–6). Con 2 las reglas no cambian: el 1.º de la ronda gana 5 pasos y el 2.º 3. Simulación de 1,000 partidas con 2 jugadores: todas terminan, mediana 14 rondas, asientos 52.6 % / 47.4 %.
 
 ## Dudas abiertas sobre las reglas
-- Duración: con 56 pasos (dos anillos) ≈6 rondas; para ≈8 harían falta anillos más largos (p. ej. 40 + 32). Si se siente corta, opciones: meta de 96 pasos (≈10 rondas) o más fichas.
+- Duración: con anillos de 40 + 32 casillas ≈8 rondas. En 2 jugadores el que va atrás pierde una ficha por ronda y suele quedar fuera antes de la meta (80 % de las partidas).
 - **Desempate final:** `motor.js` mide la carta más fuerte con la rosa ya girada y las posiciones finales, no las de la comparación. Se portó igual (fiel); se propone medirla al comparar.
 - Caso extremo sin cartas para reponer (mazo y descarte vacíos): el motor lo tolera (mano con menos de 4), pero no ocurre en 10,000+ partidas simuladas.

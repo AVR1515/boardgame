@@ -7,9 +7,9 @@ Formato `vMAYOR.MENOR.PARCHE`. La versión actual se ve en la app (pantalla de i
 - **PARCHE** (v0.7.1, v0.7.2…): correcciones y ajustes pequeños.
 
 ## v0.12.0 — Dos anillos y casillas de acción (versión actual; motor listo, tablero 3D en curso)
-- **Tablero de dos anillos:** posiciones 0–31 = anillo exterior (vuelta 1), 32–55 = anillo interior de 24 casillas (vuelta 2), 56 = meta. Las zonas (Norte/Este/Sur/Oeste) valen en los dos anillos. La barra superior dice «Vuelta 1/2».
+- **Tablero de dos anillos:** posiciones 0–39 = anillo exterior de 40 casillas (vuelta 1), 40–71 = anillo interior de 32 casillas (vuelta 2), 72 = meta. Las zonas (Norte/Este/Sur/Oeste) valen en los dos anillos. La barra superior dice «Vuelta 1/2».
 - **Casillas de acción nuevas:** Brisa (+2), Fuente (+1 ficha), Mercado (cambias una carta), Faro (ves la mano de un rival), Tormenta (−3 casillas; del anillo interior no se sale), Niebla (pierdes el próximo turno), Peaje (dejas tu carta más alta) y Suerte (11 tarjetas, buenas y malas). Se suman a Atajo, Duelo y Adivina.
-- Motor, bots, frases y pruebas listos (77 pruebas). Pendiente: dibujar los dos anillos en 3D, animaciones de las casillas nuevas, reglas y tutorial.
+- Motor, bots, frases y pruebas listos (77 pruebas). Con 40 + 32 casillas las partidas duran ≈8 rondas (con 32 + 24 eran ≈6). Pendiente: dibujar los dos anillos en 3D, animaciones de las casillas nuevas, reglas y tutorial.
 
 ## v0.11.0 — Fichas de vida
 - **Cambio de reglas aprobado:** cada jugador empieza con **5 fichas** (con 3, las partidas de 2 jugadores duraban solo 4 rondas). Sin fichas, quedas fuera.
