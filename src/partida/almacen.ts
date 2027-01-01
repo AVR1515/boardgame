@@ -44,6 +44,8 @@ export interface Juego {
   rumboPopup: Palo | null;
   duelo: Duelo | null;
   nube: { jugador: number; de: number; palo: Palo } | null;
+  /** Casilla Faro: la mano que ve quien miró. */
+  faro: { jugador: number; de: number; cartas: Carta[] } | null;
   historial: { ronda: number; lineas: string[] }[];
   resultado: { ganador: number; ranking: number[]; ronda: number } | null;
 }
@@ -54,7 +56,7 @@ export const useJuego = create<Juego>(() => ({
   panel: null, listo: null, tutorial: null,
   estado: null,
   visual: { rumbo: null, rosa: 0, pos: [], ronda: 0, fichas: [], turno: null },
-  mesa: null, rumboPopup: null, duelo: null, nube: null, historial: [], resultado: null,
+  mesa: null, rumboPopup: null, duelo: null, nube: null, faro: null, historial: [], resultado: null,
 }));
 
 export const poner = (p: Partial<Juego>): void => useJuego.setState(p);
@@ -69,16 +71,16 @@ export function humanoActivo(estado: Estado | null, humanos: number): number | n
 
 // ── Guardado automático (se retoma al volver) ──
 const CLAVE_GUARDADO = 'rumbo-partida';
-export interface Guardado { v: 3; estado: Estado; config: Config; historial?: { ronda: number; lineas: string[] }[] }
+export interface Guardado { v: 4; estado: Estado; config: Config; historial?: { ronda: number; lineas: string[] }[] }
 export function hayGuardado(): boolean { try { return localStorage.getItem(CLAVE_GUARDADO) !== null; } catch { return false; } }
 export function cargarGuardado(): Guardado | null {
-  try { const g = JSON.parse(localStorage.getItem(CLAVE_GUARDADO) ?? 'null') as Guardado | null; return g && g.v === 3 && g.estado ? g : null; } catch { return null; }
+  try { const g = JSON.parse(localStorage.getItem(CLAVE_GUARDADO) ?? 'null') as Guardado | null; return g && g.v === 4 && g.estado ? g : null; } catch { return null; }
 }
 export function borrarGuardado(): void { try { localStorage.removeItem(CLAVE_GUARDADO); } catch { /* sin almacenamiento */ } }
 useJuego.subscribe((s, prev) => {
   if (s.estado === prev.estado || !s.estado || s.config.tutorial) return;
   try {
     if (s.estado.gana !== null) localStorage.removeItem(CLAVE_GUARDADO);
-    else localStorage.setItem(CLAVE_GUARDADO, JSON.stringify({ v: 3, estado: s.estado, config: s.config, historial: s.historial.slice(-40) } satisfies Guardado));
+    else localStorage.setItem(CLAVE_GUARDADO, JSON.stringify({ v: 4, estado: s.estado, config: s.config, historial: s.historial.slice(-40) } satisfies Guardado));
   } catch { /* sin almacenamiento */ }
 });

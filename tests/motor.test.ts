@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DESCANSAR, META, aplicar, crearPartida, decidir, todasLasCartas, vistaPara, crearAzar, desglose, paloDeZona, zona } from '../src/motor/index.ts';
+import { CASILLAS, CASILLAS_INT, N, N_INT, SUERTES, tipoCasilla, vuelta, DESCANSAR, META, aplicar, crearPartida, decidir, todasLasCartas, vistaPara, crearAzar, desglose, paloDeZona, zona } from '../src/motor/index.ts';
 import type { Estado } from '../src/motor/index.ts';
 import { jugarPartida } from '../src/motor/simulacion.ts';
 
@@ -142,5 +142,77 @@ describe('motor por turnos', () => {
     let gana = 0; const n = 150;
     for (let s = 1; s <= n; s++) if (jugarPartida({ np: 4, semilla: s * 17, azar: [1, 0, 0, 0] }).ganador === 0) gana++;
     expect(gana / n).toBeLessThan(0.12);
+  });
+});
+
+
+describe('tablero de dos anillos y casillas de acción', () => {
+  it('el anillo exterior tiene 32 casillas, el interior 24 y la meta está después', () => {
+    expect(CASILLAS).toHaveLength(N);
+    expect(CASILLAS_INT).toHaveLength(N_INT);
+    expect(META).toBe(N + N_INT);
+    expect(tipoCasilla(0)).toBe('salida');
+    expect(tipoCasilla(N)).toBe(CASILLAS_INT[0]);
+    expect(tipoCasilla(META)).toBe('meta');
+    expect(vuelta(N - 1)).toBe(1);
+    expect(vuelta(N)).toBe(2);
+  });
+
+  it('las zonas del anillo interior están alineadas con las de afuera', () => {
+    // Norte = casillas 29–4 por fuera; por dentro 21–23 y 0–2.
+    expect(zona(0)).toBe(0);
+    expect(zona(N)).toBe(0); // entrada al interior, también Norte
+    expect(zona(N + 3)).toBe(1);
+    expect(zona(N + 9)).toBe(2);
+    expect(zona(N + 15)).toBe(3);
+    expect(zona(META)).toBe(0);
+  });
+
+  it('todos los tipos de acción existen en algún anillo y hay 11 tarjetas de Suerte', () => {
+    const tipos = new Set([...CASILLAS, ...CASILLAS_INT]);
+    for (const t of ['brisa', 'fuente', 'mercado', 'faro', 'tormenta', 'niebla', 'peaje', 'suerte', 'atajo', 'duelo', 'adivina']) expect(tipos.has(t as never)).toBe(true);
+    expect(SUERTES).toHaveLength(11);
+  });
+
+  it('en partidas completas ocurren todas las casillas de acción y el estado sigue siendo válido', () => {
+    const vistos = new Set<string>();
+    for (let s = 1; s <= 120; s++) {
+      const r = jugarPartida({ np: 4, semilla: s * 37, azar: [0.5, 0.5, 0.5, 0.5], guardarEventos: true });
+      for (const x of r.eventos) if (x.t === 'casilla') vistos.add(x.tipo);
+      expect(r.estado.pos.every((p) => p >= 0)).toBe(true);
+      expect(r.estado.fichas.every((f) => f >= 0)).toBe(true);
+      const ids = todasLasCartas(r.estado).map((c) => c.id).sort((a, b) => a - b);
+      expect(ids).toEqual(Array.from({ length: 48 }, (_, i) => i));
+    }
+    for (const t of ['brisa', 'fuente', 'mercado', 'faro', 'tormenta', 'niebla', 'peaje', 'suerte', 'atajo', 'duelo', 'adivina']) expect(vistos.has(t)).toBe(true);
+  });
+
+  it('la Niebla hace perder el siguiente turno y el Faro es un evento privado', () => {
+    let niebla = false, faro = false;
+    for (let s = 1; s <= 300 && !(niebla && faro); s++) {
+      const r = jugarPartida({ np: 3, semilla: s * 11, azar: [0.3, 0.3, 0.3], guardarEventos: true });
+      const ev = r.eventos;
+      ev.forEach((x, k) => {
+        if (x.t === 'niebla') {
+          const j = x.jugador;
+          const sig = ev.slice(k + 1).find((y) => (y.t === 'turno' && y.jugador === j) || (y.t === 'turno_perdido' && y.jugador === j));
+          if (sig) { niebla = true; expect(sig.t).toBe('turno_perdido'); }
+        }
+        if (x.t === 'faro') { faro = true; expect(x.para).toBe(x.jugador); }
+      });
+    }
+    expect(niebla).toBe(true);
+    expect(faro).toBe(true);
+  });
+
+  it('la Tormenta no saca a nadie del anillo interior ni lo manda a negativos', () => {
+    for (let s = 1; s <= 120; s++) {
+      const r = jugarPartida({ np: 4, semilla: s * 53, guardarEventos: true });
+      for (const x of r.eventos) if (x.t === 'retroceso') {
+        expect(x.hasta).toBeLessThanOrEqual(x.desde);
+        if (x.desde >= N) expect(x.hasta).toBeGreaterThanOrEqual(N);
+        else expect(x.hasta).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 });

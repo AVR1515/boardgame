@@ -3,7 +3,8 @@
 
 export type Palo = 'sol' | 'mar' | 'monte' | 'flor';
 export type Giro = 'rosa' | 'amiga' | 'espejo' | 'relevo';
-export type TipoCasilla = 'salida' | Palo | 'atajo' | 'duelo' | 'adivina';
+export type TipoCasilla = 'salida' | Palo | 'atajo' | 'duelo' | 'adivina' | 'brisa' | 'fuente' | 'mercado' | 'faro' | 'tormenta' | 'niebla' | 'peaje' | 'suerte';
+export type SuerteTipo = 'ficha_mas' | 'avanza3' | 'cambia_primero' | 'mano_nueva' | 'retrocede2' | 'pierde_turno' | 'descarta_alta' | 'ficha_menos';
 
 /** Cada carta física tiene un id fijo (0–47) para poder seguirla en las animaciones. */
 export type CartaNumero = { id: number; k: Palo; n: number };
@@ -22,6 +23,8 @@ export interface Estadisticas {
   eliminados: number;
   /** 1 si la partida la ganó el último con fichas (no por llegar a la meta). */
   porFichas: number;
+  /** Cuántas veces cayó alguien en cada tipo de casilla. */
+  casillas: Record<string, number>;
 }
 
 // ─── Preguntas (decisiones pendientes) y acciones ──────────────────────────
@@ -33,7 +36,8 @@ export type TipoPregunta =
   | 'carta' // tu turno: índice de la mano, o DESCANSAR
   | 'rosa' // Gira la rosa: escoger palo (valor = índice en PALOS)
   | 'amiga' // Mano amiga: escoger jugador (valor = id de jugador)
-  | 'rival' // casilla de Duelo / Adivina: escoger rival (valor = id de jugador)
+  | 'rival' // casilla de Duelo / Adivina / Faro: escoger rival (valor = id de jugador)
+  | 'mercado' // casilla Mercado: índice de la carta que cambias, o −1 para no cambiar
   | 'palo' // Adivina: palo que crees que tiene (valor = índice en PALOS)
   | 'duelo' // Duelo: carta de la mano (valor = índice en la mano)
   | 'cambio'; // Huella: carta de la mano a cambio (valor = índice) o −1 para no cambiar
@@ -82,7 +86,7 @@ export interface CtxRonda {
 }
 
 export interface Estado {
-  version: 2;
+  version: 3;
   np: number;
   semilla: number;
   /** Estado del generador pseudoaleatorio (mulberry32). */
@@ -106,6 +110,12 @@ export interface Estado {
   ctx: CtxRonda;
   /** Fichas de vida de cada jugador. Con 0 quedas fuera. */
   fichas: number[];
+  /** Máximo de fichas (las de la salida). La Fuente y la Suerte no pasan de aquí. */
+  fichasMax: number;
+  /** Jugadores que pierden su próximo turno (Niebla). */
+  salta: boolean[];
+  /** Tarjetas de Suerte que quedan por salir (índices de SUERTES). */
+  mazoSuerte: number[];
   fuera: boolean[];
   /** Orden en que se fue quedando fuera la gente. */
   ordenFuera: number[];
@@ -122,8 +132,8 @@ export interface Config {
 
 // ─── Eventos ───────────────────────────────────────────────────────────────
 
-export type MotivoAvance = 'carta' | 'descanso' | 'amiga' | 'companeros' | 'palo' | 'atajo';
-export type MotivoFicha = 'ultimo' | 'duelo' | 'adivina';
+export type MotivoAvance = 'carta' | 'descanso' | 'amiga' | 'companeros' | 'palo' | 'atajo' | 'brisa' | 'suerte';
+export type MotivoFicha = 'ultimo' | 'duelo' | 'adivina' | 'suerte';
 
 /**
  * Eventos ordenados que produce el motor. Los que llevan `para` son privados de ese jugador
@@ -132,7 +142,7 @@ export type MotivoFicha = 'ultimo' | 'duelo' | 'adivina';
 export type Evento =
   | { t: 'partida_creada'; np: number; semilla: number }
   | { t: 'carta_robada'; jugador: number; indice: number; carta: Carta; para: number }
-  | { t: 'mazo_barajado'; mazo: 'principal' | 'rumbo'; cantidad: number }
+  | { t: 'mazo_barajado'; mazo: 'principal' | 'rumbo' | 'suerte'; cantidad: number }
   | { t: 'ronda_inicio'; ronda: number; rumbo: Palo; inicia: number; orden: number[] }
   | { t: 'turno'; jugador: number; ronda: number }
   /** La carta se juega boca arriba: todos la ven. */
@@ -152,6 +162,16 @@ export type Evento =
   /** `jugador` pierde una ficha; `a` la recibe (null = se va al centro). `fichas` = cuántas tiene cada uno después. */
   | { t: 'ficha'; jugador: number; a: number | null; motivo: MotivoFicha; fichas: number[] }
   | { t: 'eliminado'; jugador: number }
+  | { t: 'ficha_mas'; jugador: number; motivo: 'fuente' | 'suerte'; fichas: number[] }
+  | { t: 'retroceso'; jugador: number; desde: number; hasta: number; motivo: 'tormenta' | 'suerte' }
+  | { t: 'suerte'; jugador: number; tarjeta: SuerteTipo }
+  | { t: 'niebla'; jugador: number }
+  | { t: 'turno_perdido'; jugador: number }
+  | { t: 'peaje'; jugador: number; carta: Carta }
+  | { t: 'mercado'; jugador: number; vieja: Carta }
+  | { t: 'mano_nueva'; jugador: number; cartas: Carta[] }
+  /** Privado de `para`: la mano de otro jugador. */
+  | { t: 'faro'; jugador: number; de: number; cartas: Carta[]; para: number }
   | { t: 'casilla'; jugador: number; casilla: number; tipo: TipoCasilla }
   | { t: 'duelo'; retador: number; rival: number; cartaRetador: Carta; cartaRival: Carta; ganador: number | null }
   | { t: 'adivina_prediccion'; jugador: number; de: number; palo: Palo }

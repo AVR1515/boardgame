@@ -309,3 +309,6 @@ legend { font:800 16px Figtree, sans-serif; margin:0 auto 8px; }
 
 .fichas { display:inline-flex; gap:2px; margin-left:4px; white-space:nowrap; vertical-align:middle; }
 .fichas i { width:7px; height:7px; transform:rotate(45deg); border:1.5px solid var(--tinta); border-radius:2px; box-shadow:0 1px 0 rgba(0,0,0,.25); }
+
+.faro { position:absolute; left:50%; top:22%; transform:translateX(-50%); background:#FBF5E6; color:var(--tinta); border:2px solid var(--tinta); border-radius:16px; padding:10px 14px; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:6; box-shadow:0 6px 16px rgba(0,0,0,.3); }
+.faro-cartas { display:flex; gap:8px; }

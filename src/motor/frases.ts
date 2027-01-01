@@ -2,7 +2,7 @@
 // No decide reglas: solo describe. `yo` es el jugador que mira (se le habla de «tú»); null = todos por nombre.
 
 import type { Carta, Evento } from './tipos.ts';
-import { NOMBRE_GIRO, NOMBRE_PALO, NOMBRE_ZONA, esGiro } from './reglas.ts';
+import { NOMBRE_CASILLA, NOMBRE_GIRO, NOMBRE_PALO, NOMBRE_ZONA, esGiro } from './reglas.ts';
 
 export const nombreCarta = (c: Carta): string => (esGiro(c) ? NOMBRE_GIRO[c.g] : `${c.n} de ${NOMBRE_PALO[c.k]}`);
 
@@ -54,6 +54,40 @@ export function frase(ev: Evento, nombres: string[], yo: number | null = 0): str
       if (ev.a === null) return `${quien} una ficha por ir en último lugar ${queda}.`;
       return `${quien} una ficha y se la ${ev.a === yo ? 'llevas tú' : 'lleva ' + nombres[ev.a]} ${queda}.`;
     }
+    case 'ficha_mas':
+      return `${v(ev.jugador, 'ganas', 'gana')} una ficha (${ev.fichas[ev.jugador]}).`;
+    case 'retroceso':
+      return `${v(ev.jugador, 'retrocedes', 'retrocede')} ${ev.desde - ev.hasta} ${ev.desde - ev.hasta === 1 ? 'casilla' : 'casillas'}.`;
+    case 'casilla': {
+      const desc: Partial<Record<string, string>> = {
+        brisa: 'avanzas 2 más', fuente: 'una ficha de regalo', tormenta: 'retrocedes 3', niebla: 'pierdes el próximo turno',
+        peaje: 'dejas tu carta más alta', suerte: 'sacas una tarjeta', mercado: 'puedes cambiar una carta', faro: 'miras la mano de un rival',
+      };
+      const d = desc[ev.tipo];
+      if (!d) return null;
+      const quien = ev.jugador === yo ? 'Caes' : `${nombres[ev.jugador]} cae`;
+      const texto = ev.jugador === yo ? d : d.replace(/(avanzas|retrocedes|pierdes|dejas|sacas|puedes|miras)/, (w) => ({ avanzas: 'avanza', retrocedes: 'retrocede', pierdes: 'pierde', dejas: 'deja', sacas: 'saca', puedes: 'puede', miras: 'mira' }[w] as string)).replace('tu ', 'su ');
+      return `${quien} en ${NOMBRE_CASILLA[ev.tipo]}: ${texto}.`;
+    }
+    case 'suerte': {
+      const t: Record<string, string> = {
+        ficha_mas: 'Ganas una ficha.', avanza3: 'Avanzas 3.', cambia_primero: 'Cambias de lugar con el que va primero.', mano_nueva: 'Cambias toda tu mano.',
+        retrocede2: 'Retrocedes 2.', pierde_turno: 'Pierdes tu próximo turno.', descarta_alta: 'Descartas tu carta más alta.', ficha_menos: 'Pierdes una ficha.',
+      };
+      return `Suerte para ${nom(ev.jugador)}: ${t[ev.tarjeta]}`;
+    }
+    case 'niebla':
+      return `${v(ev.jugador, 'perderás', 'perderá')} el próximo turno.`;
+    case 'turno_perdido':
+      return `${nom(ev.jugador)} pierde este turno por la niebla.`;
+    case 'peaje':
+      return `${v(ev.jugador, 'dejas', 'deja')} en el peaje ${nombreCarta(ev.carta)}.`;
+    case 'mercado':
+      return `${v(ev.jugador, 'cambias', 'cambia')} ${nombreCarta(ev.vieja)} en el mercado.`;
+    case 'mano_nueva':
+      return `${v(ev.jugador, 'cambias', 'cambia')} toda ${ev.jugador === yo ? 'tu' : 'su'} mano.`;
+    case 'faro':
+      return ev.para === yo ? `Ves la mano de ${nombres[ev.de]}.` : null;
     case 'eliminado':
       return ev.jugador === yo ? 'Te quedaste sin fichas: quedas fuera.' : `${nombres[ev.jugador]} se quedó sin fichas y queda fuera.`;
     case 'adivina_prediccion':

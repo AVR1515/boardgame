@@ -209,6 +209,33 @@ async function evento(ev: Evento, evs: Evento[], k: number): Promise<number> {
       await espera(0.9);
       return 0;
     }
+    case 'ficha_mas': {
+      ponerJuego({ visual: { ...leer().visual, fichas: ev.fichas } });
+      celebrar(f(ev.jugador), 1.0);
+      await espera(0.8);
+      return 0;
+    }
+    case 'retroceso': {
+      const fi = f(ev.jugador);
+      fi.viajero.emocion('triste', 1.6);
+      sonidos.triste();
+      await espera(0.4);
+      await moverFicha(fi, ev.hasta, { alto: 0.55 });
+      return 0;
+    }
+    case 'suerte':
+      await espera(1.1);
+      return 0;
+    case 'faro': {
+      // Solo se muestra a quien mira (en la partida de una persona, el asiento 0).
+      const humanos = leer().config.humanos;
+      if (ev.para < humanos) {
+        ponerJuego({ faro: { jugador: ev.jugador, de: ev.de, cartas: ev.cartas } });
+        await espera(2.6);
+        ponerJuego({ faro: null });
+      }
+      return 0;
+    }
     case 'eliminado': {
       const fi = f(ev.jugador);
       mundo.camara?.seguir(fi.viajero.grupo);

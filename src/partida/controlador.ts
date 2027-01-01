@@ -45,7 +45,7 @@ export async function nuevaPartida(np: number, dificultad: Dificultad, miViajero
   poner({
     pantalla: 'juego', pausa: false, historialAbierto: false, panel: null, listo: null, tutorial: opc.tutorial ? 0 : null, config, estado: r.estado,
     visual: { rumbo: null, rosa: 0, pos: Array(np).fill(0), ronda: 0, fichas: r0.estado.fichas.slice(), turno: null },
-    mesa: null, rumboPopup: null, duelo: null, nube: null, historial: [], resultado: null,
+    mesa: null, rumboPopup: null, duelo: null, nube: null, faro: null, historial: [], resultado: null,
   });
   await director.prepararPartida(np);
   void director.reproducir(r.eventos);
@@ -63,7 +63,7 @@ export async function continuarPartida(): Promise<boolean> {
   poner({
     pantalla: 'juego', pausa: false, historialAbierto: false, panel: null, listo: null, tutorial: null, config, estado,
     visual: { rumbo: estado.rumbo, rosa: estado.rosa, pos: estado.pos.slice(), ronda: estado.ronda, fichas: estado.fichas.slice(), turno: null },
-    mesa: null, rumboPopup: null, duelo: null, nube: null, historial: g.historial ?? [], resultado: null,
+    mesa: null, rumboPopup: null, duelo: null, nube: null, faro: null, historial: g.historial ?? [], resultado: null,
   });
   await director.prepararPartida(config.np);
   director.restaurar(estado.pos, estado.rosa, estado.huellas, estado.fuera);
@@ -84,5 +84,5 @@ export function responder(valor: number, jugador = 0): void {
 
 export function volverAlInicio(): void {
   director.detener();
-  poner({ pantalla: 'inicio', estado: null, pausa: false, panel: null, listo: null, tutorial: null, mesa: null, duelo: null, nube: null, rumboPopup: null });
+  poner({ pantalla: 'inicio', estado: null, pausa: false, panel: null, listo: null, tutorial: null, mesa: null, duelo: null, nube: null, faro: null, rumboPopup: null });
 }

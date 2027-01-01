@@ -1,6 +1,6 @@
 // Mi mano y las decisiones. Para escoger una carta: tocarla la levanta; tocarla de nuevo (o el botón) la juega.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CASILLAS, DESCANSAR, N, NOMBRE_PALO, NOMBRE_ZONA, PALOS, esNumero, paloDeZona, pasosDe, zona } from '../motor/index.ts';
+import { DESCANSAR, NOMBRE_PALO, NOMBRE_ZONA, PALOS, esNumero, paloDeZona, pasosDe, tipoCasilla, zona } from '../motor/index.ts';
 import type { Carta, Pregunta } from '../motor/index.ts';
 import { NOMBRES } from '../director/director.ts';
 import { humanoActivo, poner, useJuego } from '../partida/almacen.ts';
@@ -16,7 +16,11 @@ function textoPregunta(q: Pregunta, rumbo: string, pos: number): { titulo: strin
     case 'cambio': return { titulo: `Encontraste una huella (${nombreCartaCompleto(q.huella!)}). Toca la carta que dejas a cambio, o sigue sin cambiarla.`, boton: 'Dejar esta carta y llevarme la huella' };
     case 'rosa': return { titulo: 'Gira la rosa: ¿qué palo quieres que apunte a tu zona?', boton: '' };
     case 'amiga': return { titulo: 'Mano amiga: ¿con quién avanzas 2 pasos?', boton: '' };
-    case 'rival': return { titulo: CASILLAS[pos % N] === 'duelo' ? 'Casilla de Duelo: ¿a quién retas?' : 'Casilla Adivina: ¿a quién le adivinas el palo?', boton: '' };
+    case 'rival': {
+      const t = tipoCasilla(pos);
+      return { titulo: t === 'duelo' ? 'Casilla de Duelo: ¿a quién retas?' : t === 'faro' ? 'Faro: ¿la mano de quién quieres ver?' : 'Casilla Adivina: ¿a quién le adivinas el palo?', boton: '' };
+    }
+    case 'mercado': return { titulo: 'Mercado: toca una carta para cambiarla por una nueva, o sigue sin cambiar.', boton: 'Cambiar esta carta' };
     case 'palo': return { titulo: `¿De qué palo crees que ${NOMBRES[q.de!]} tiene cartas en la mano?`, boton: '' };
   }
 }
@@ -37,12 +41,12 @@ export function Mano() {
   const yo = varios ? (activo ?? 0) : 0; // asiento cuya mano se muestra
   const q = !ocupado && estado && estado.gana === null && !cubierta ? estado.pendientes.find((p) => p.jugador === yo) : undefined;
   const mano: Carta[] = varios && (activo === null || cubierta) ? [] : estado?.mano[yo] ?? [];
-  const eligeCarta = q && (q.tipo === 'carta' || q.tipo === 'duelo' || q.tipo === 'cambio');
+  const eligeCarta = q && (q.tipo === 'carta' || q.tipo === 'duelo' || q.tipo === 'cambio' || q.tipo === 'mercado');
   const llave = q ? `${yo}-${q.tipo}-${estado!.ronda}-${estado!.ctx.t}-${estado!.ctx.sub}` : '';
   const ultima = useRef('');
   useEffect(() => { if (ultima.current !== llave) { ultima.current = llave; setSel(null); setVuela(null); } }, [llave]);
 
-  const miZonaPalo = paloDeZona(visual.rosa, zona((visual.pos[yo] ?? 0) % N));
+  const miZonaPalo = paloDeZona(visual.rosa, zona(visual.pos[yo] ?? 0));
   const rumbo = visual.rumbo;
 
   const confirmar = (x: number) => {
@@ -80,7 +84,7 @@ export function Mano() {
         </div>
       )}
       {q && t && (
-        <div className={`decision ${eligeCarta && q.tipo !== 'cambio' ? '' : 'flota'}`} role="group" aria-label="Decisión">
+        <div className={`decision ${eligeCarta && q.tipo !== 'cambio' && q.tipo !== 'mercado' ? '' : 'flota'}`} role="group" aria-label="Decisión">
           <p className="pregunta">{t.titulo}</p>
           {q.tipo === 'rosa' && <div className="chips">{PALOS.map((k, x) => <button key={k} className="op" onClick={() => responder(x, yo)}><SimboloPalo palo={k} className="op-s" caja /> {NOMBRE_PALO[k]}</button>)}</div>}
           {(q.tipo === 'amiga' || q.tipo === 'rival') && <div className="chips">{q.opciones.map((j) => <button key={j} className="op" onClick={() => responder(j, yo)}>{NOMBRES[j]} <small>· va en {estado!.pos[j]}</small></button>)}</div>}
@@ -89,7 +93,7 @@ export function Mano() {
             <div className="chips">
               <button className="op prim" disabled={sel === null || vuela !== null} onClick={() => sel !== null && confirmar(sel)}>{sel === null ? 'Toca una carta' : t.boton}</button>
               {q.tipo === 'carta' && <button className="op sec" disabled={vuela !== null} onClick={() => responder(DESCANSAR, yo)} title="Cambias toda tu mano y avanzas 1" aria-label="Descansar: cambias toda tu mano y avanzas 1">Descansar +1</button>}
-              {q.tipo === 'cambio' && <button className="op sec" onClick={() => responder(-1, yo)}>Dejarla donde está</button>}
+              {(q.tipo === 'cambio' || q.tipo === 'mercado') && <button className="op sec" onClick={() => responder(-1, yo)}>{q.tipo === 'mercado' ? 'No cambiar nada' : 'Dejarla donde está'}</button>}
             </div>
           )}
         </div>
@@ -98,7 +102,7 @@ export function Mano() {
         {!sinCartas && !cubierta && mano.map((c, x) => {
           const manda = esNumero(c) && c.k === rumbo;
           const casa = esNumero(c) && c.k === miZonaPalo;
-          const desc = `${nombreCartaCompleto(c)}${q?.tipo === 'carta' && esNumero(c) ? `, avanza ${pasosDe(visual.rosa, rumbo, visual.pos[yo] ?? 0, c)}` : ''}${manda ? ', es del palo que manda' : ''}${casa ? `, vale 3 más en tu zona ${NOMBRE_ZONA[zona((visual.pos[yo] ?? 0) % N)]}` : ''}`;
+          const desc = `${nombreCartaCompleto(c)}${q?.tipo === 'carta' && esNumero(c) ? `, avanza ${pasosDe(visual.rosa, rumbo, visual.pos[yo] ?? 0, c)}` : ''}${manda ? ', es del palo que manda' : ''}${casa ? `, vale 3 más en tu zona ${NOMBRE_ZONA[zona(visual.pos[yo] ?? 0)]}` : ''}`;
           return (
             <button
               key={c.id}

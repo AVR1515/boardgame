@@ -9,11 +9,11 @@
 // (o descansa), avanza, cumple la casilla donde cae y repone. Al final de la ronda la rosa gira un cuarto.
 
 import type {
-  Accion, Carta, CartaNumero, Config, Estado, Evento, MotivoAvance, MotivoFicha, Palo, Pregunta, Resultado, TipoPregunta, Vista,
+  Accion, Carta, CartaNumero, Config, Estado, Evento, MotivoAvance, MotivoFicha, Palo, Pregunta, Resultado, SuerteTipo, TipoPregunta, Vista,
 } from './tipos.ts';
 import { DESCANSAR } from './tipos.ts';
 import { barajar, siguienteAzar } from './rng.ts';
-import { CASILLAS, FICHAS_INICIALES, GIROS, META, N, PALOS, desglose, esGiro, esNumero, paloDeZona, zona } from './reglas.ts';
+import { FICHAS_INICIALES, GIROS, META, N, PALOS, SUERTES, desglose, esGiro, esNumero, paloDeZona, tipoCasilla, zona } from './reglas.ts';
 
 export class ErrorMotor extends Error {}
 
@@ -25,12 +25,13 @@ export function crearPartida(config: Config): Resultado {
   const { np, semilla } = config;
   if (!Number.isInteger(np) || np < 2 || np > 6) throw new ErrorMotor('Rumbo se juega de 2 a 6 jugadores.');
   const e: Estado = {
-    version: 2, np, semilla, rng: semilla | 0, etapa: 'inicio_ronda', ronda: 0, inicial: 0,
+    version: 3, np, semilla, rng: semilla | 0, etapa: 'inicio_ronda', ronda: 0, inicial: 0,
     pos: rango(np).map(() => 0), mano: rango(np).map(() => []), mazo: [], descarte: [], mazoRumbo: [],
     rosa: 0, rumbo: null, huellas: {}, ultima: null, pendientes: [],
     ctx: nuevoCtx(), gana: null,
-    fichas: rango(np).map(() => config.fichas ?? FICHAS_INICIALES), fuera: rango(np).map(() => false), ordenFuera: [],
-    stats: { casa: 0, rumbo: 0, comp: 0, huella: 0, adivina: 0, descansos: 0, rondas: 0, eliminados: 0, porFichas: 0 },
+    fichas: rango(np).map(() => config.fichas ?? FICHAS_INICIALES), fichasMax: config.fichas ?? FICHAS_INICIALES,
+    salta: rango(np).map(() => false), mazoSuerte: [], fuera: rango(np).map(() => false), ordenFuera: [],
+    stats: { casa: 0, rumbo: 0, comp: 0, huella: 0, adivina: 0, descansos: 0, rondas: 0, eliminados: 0, porFichas: 0, casillas: {} },
   };
   const ev: Evento[] = [{ t: 'partida_creada', np, semilla }];
   let id = 0;
@@ -148,6 +149,73 @@ function reponer(e: Estado, ev: Evento[], i: number, x: number): void {
   else e.mano[i].splice(x, 1);
 }
 
+/** Una ficha más (sin pasar del máximo). */
+function ganarFicha(e: Estado, ev: Evento[], i: number, motivo: 'fuente' | 'suerte'): void {
+  if (e.fichas[i] < e.fichasMax) e.fichas[i]++;
+  ev.push({ t: 'ficha_mas', jugador: i, motivo, fichas: e.fichas.slice() });
+}
+
+/** Retrocede `n` casillas sin salirse de su anillo (del interior no se vuelve al exterior). */
+function retroceder(e: Estado, ev: Evento[], i: number, n: number, motivo: 'tormenta' | 'suerte'): void {
+  const desde = e.pos[i];
+  const piso = desde >= N ? N : 0;
+  const hasta = Math.max(piso, desde - n);
+  e.pos[i] = hasta;
+  ev.push({ t: 'retroceso', jugador: i, desde, hasta, motivo });
+}
+
+/** Peaje: descartas tu carta con el número más alto y repones. */
+function descartarAlta(e: Estado, ev: Evento[], i: number): void {
+  const m = e.mano[i];
+  if (!m.length) return;
+  let x = 0;
+  m.forEach((c, k) => { const a = m[x]; if (esNumero(c) && (!esNumero(a) || c.n > a.n)) x = k; });
+  const carta = m[x];
+  e.descarte.push(carta);
+  ev.push({ t: 'peaje', jugador: i, carta });
+  reponer(e, ev, i, x);
+}
+
+/** Saca una tarjeta de Suerte y la cumple. Devuelve true si la partida terminó. */
+function aplicarSuerte(e: Estado, ev: Evento[], i: number): boolean {
+  if (!e.mazoSuerte.length) {
+    e.mazoSuerte = barajar(e, SUERTES.map((_, k) => k));
+    ev.push({ t: 'mazo_barajado', mazo: 'suerte', cantidad: e.mazoSuerte.length });
+  }
+  const tarjeta: SuerteTipo = SUERTES[e.mazoSuerte.pop()!];
+  ev.push({ t: 'suerte', jugador: i, tarjeta });
+  switch (tarjeta) {
+    case 'ficha_mas': ganarFicha(e, ev, i, 'suerte'); break;
+    case 'avanza3': mover(e, ev, i, 3, 'suerte'); break;
+    case 'cambia_primero': {
+      const vivos = rango(e.np).filter((j) => !e.fuera[j]);
+      const j = vivos.reduce((a, b) => (e.pos[b] > e.pos[a] ? b : a), vivos[0]);
+      if (j !== i && e.pos[j] > e.pos[i]) {
+        const desde = e.pos[i], hasta = e.pos[j];
+        [e.pos[i], e.pos[j]] = [e.pos[j], e.pos[i]];
+        ev.push({ t: 'relevo', jugador: i, con: j, desde, hasta });
+      }
+      break;
+    }
+    case 'mano_nueva': {
+      const viejas = e.mano[i].slice();
+      e.descarte.push(...viejas);
+      e.mano[i] = [];
+      ev.push({ t: 'mano_nueva', jugador: i, cartas: viejas });
+      for (let x = 0; x < viejas.length; x++) {
+        const n = roba(e, ev);
+        if (n) { e.mano[i].push(n); ev.push({ t: 'carta_robada', jugador: i, indice: x, carta: n, para: i }); }
+      }
+      break;
+    }
+    case 'retrocede2': retroceder(e, ev, i, 2, 'suerte'); break;
+    case 'pierde_turno': e.salta[i] = true; ev.push({ t: 'niebla', jugador: i }); break;
+    case 'descarta_alta': descartarAlta(e, ev, i); break;
+    case 'ficha_menos': quitarFicha(e, ev, i, null, 'suerte'); revisar(e, ev); break;
+  }
+  return e.gana !== null;
+}
+
 // ─── Bucle de etapas ───────────────────────────────────────────────────────
 
 function correr(e: Estado, ev: Evento[]): void {
@@ -212,7 +280,12 @@ function correr(e: Estado, ev: Evento[]): void {
 function turno(e: Estado, ev: Evento[]): void {
   const c = e.ctx;
   // Quien ya llegó a la meta no juega más.
-  while (c.sub === 'pedir' && c.t < c.orden.length && (e.pos[c.orden[c.t]] >= META || e.fuera[c.orden[c.t]])) c.t++;
+  while (c.sub === 'pedir' && c.t < c.orden.length) {
+    const j = c.orden[c.t];
+    if (e.pos[j] >= META || e.fuera[j]) c.t++;
+    else if (e.salta[j]) { e.salta[j] = false; ev.push({ t: 'turno_perdido', jugador: j }); c.t++; }
+    else break;
+  }
   if (c.t >= c.orden.length) { e.etapa = 'fin_ronda'; return; }
   const i = c.orden[c.t];
 
@@ -315,17 +388,47 @@ function turno(e: Estado, ev: Evento[]): void {
       // Se cumple la casilla donde caíste.
       case 'casilla': {
         if (e.pos[i] >= META || e.fuera[i]) { c.sub = 'cierre'; break; }
-        const casilla = e.pos[i] % N;
-        const t = CASILLAS[casilla];
+        const casilla = e.pos[i];
+        const t = tipoCasilla(casilla);
+        if (t === 'meta' || t === 'salida') { c.sub = 'huella'; break; }
+        e.stats.casillas[t] = (e.stats.casillas[t] ?? 0) + 1;
+        c.sub = 'huella';
         if (t === e.rumbo) {
           ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
           e.stats.rumbo++;
           mover(e, ev, i, 1, 'palo');
-          c.sub = 'huella';
         } else if (t === 'atajo') {
           ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
           mover(e, ev, i, 3, 'atajo');
-          c.sub = 'huella';
+        } else if (t === 'brisa') {
+          ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
+          mover(e, ev, i, 2, 'brisa');
+        } else if (t === 'fuente') {
+          ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
+          ganarFicha(e, ev, i, 'fuente');
+        } else if (t === 'tormenta') {
+          ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
+          retroceder(e, ev, i, 3, 'tormenta');
+        } else if (t === 'niebla') {
+          ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
+          e.salta[i] = true;
+          ev.push({ t: 'niebla', jugador: i });
+        } else if (t === 'peaje') {
+          ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
+          descartarAlta(e, ev, i);
+        } else if (t === 'suerte') {
+          ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
+          if (aplicarSuerte(e, ev, i)) return;
+        } else if (t === 'mercado') {
+          ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
+          preguntar(e, { jugador: i, tipo: 'mercado', opciones: [...rango(e.mano[i].length), -1] });
+          c.sub = 'mercado';
+          return;
+        } else if (t === 'faro') {
+          ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
+          preguntar(e, { jugador: i, tipo: 'rival', opciones: otros(e, i) });
+          c.sub = 'faro';
+          return;
         } else if (t === 'duelo') {
           ev.push({ t: 'casilla', jugador: i, casilla, tipo: t });
           preguntar(e, { jugador: i, tipo: 'rival', opciones: otros(e, i) });
@@ -336,7 +439,28 @@ function turno(e: Estado, ev: Evento[]): void {
           preguntar(e, { jugador: i, tipo: 'rival', opciones: otros(e, i) });
           c.sub = 'adivina_rival';
           return;
-        } else c.sub = 'huella';
+        }
+        break;
+      }
+
+      // Mercado: cambias una carta de tu mano por la siguiente del mazo.
+      case 'mercado': {
+        const x = tomar(e, i, 'mercado')!;
+        if (x >= 0) {
+          const vieja = e.mano[i][x];
+          e.descarte.push(vieja);
+          ev.push({ t: 'mercado', jugador: i, vieja });
+          reponer(e, ev, i, x);
+        }
+        c.sub = 'huella';
+        break;
+      }
+
+      // Faro: ves la mano de un rival (solo tú lo ves).
+      case 'faro': {
+        const r = tomar(e, i, 'rival')!;
+        ev.push({ t: 'faro', jugador: i, de: r, cartas: e.mano[r].slice(), para: i });
+        c.sub = 'huella';
         break;
       }
 
@@ -390,7 +514,7 @@ function turno(e: Estado, ev: Evento[]): void {
 
       // Si caíste sobre una huella, puedes cambiarla por una carta de tu mano.
       case 'huella': {
-        const p = e.pos[i] % N;
+        const p = e.pos[i];
         const h = e.huellas[p];
         if (e.pos[i] < META && h && !e.fuera[i]) {
           const r = tomar(e, i, 'cambio');
@@ -414,7 +538,7 @@ function turno(e: Estado, ev: Evento[]): void {
       case 'cierre': {
         const carta = c.carta;
         if (carta) {
-          const t = c.desde % N;
+          const t = c.desde;
           // Una carta jugada «en casa» se queda como huella en la casilla de donde saliste (no en la salida).
           if (c.deja && t > 0 && c.desde < META) {
             const vieja = e.huellas[t] ?? null;

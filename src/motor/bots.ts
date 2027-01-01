@@ -2,7 +2,7 @@
 
 import type { Carta, Pregunta, Vista } from './tipos.ts';
 import { DESCANSAR } from './tipos.ts';
-import { CASILLAS, META, N, PALOS, esGiro, esNumero, pasosDe } from './reglas.ts';
+import { PALOS, esGiro, esNumero, pasosDe, tipoCasilla } from './reglas.ts';
 
 export type Dificultad = 'facil' | 'normal' | 'dificil';
 
@@ -13,14 +13,20 @@ const n4 = (c: Carta): number => (esGiro(c) ? 4 : c.n); // un giro cuenta como 4
 
 /** Cuánto vale una casilla para quien cae en ella (en pasos aproximados). */
 function valorCasilla(v: Vista, pos: number): number {
-  if (pos >= META) return 6; // llegar a la meta es lo mejor
-  const t = CASILLAS[pos % N];
+  const t = tipoCasilla(pos);
+  if (t === 'meta') return 6; // llegar a la meta es lo mejor
   let r = 0;
-  if (t === 'atajo') r += 3;
-  else if (t === v.rumbo) r += 1;
+  if (t === v.rumbo) r += 1;
+  else if (t === 'atajo') r += 3;
+  else if (t === 'brisa') r += 2;
+  else if (t === 'fuente') r += v.fichas[v.yo] < 5 ? 1.5 : 0;
+  else if (t === 'tormenta') r -= 3;
+  else if (t === 'niebla') r -= 5;
+  else if (t === 'peaje') r -= 1.2;
+  else if (t === 'mercado') r += 0.4;
   else if (t === 'adivina') r += 1.2;
   else if (t === 'duelo') r += 1.0;
-  if (v.huellas[pos % N]) r += 0.4;
+  if (v.huellas[pos]) r += 0.4;
   return r;
 }
 
@@ -62,6 +68,12 @@ export function decidir(v: Vista, q: Pregunta, azar: () => number, probAzar = 0)
     // Con una mano muy pobre, vale la pena descansar y cambiarla toda.
     if (bv < 3.2 && q.opciones.includes(DESCANSAR)) return DESCANSAR;
     return b;
+  }
+  if (q.tipo === 'mercado') {
+    // Cambio la peor carta si no vale mucho.
+    let w = 0, wv = 99;
+    h.forEach((c, x) => { const val = valorCarta(v, c); if (val < wv) { wv = val; w = x; } });
+    return wv < 4.5 && q.opciones.includes(w) ? w : -1;
   }
   if (q.tipo === 'duelo') {
     if (azar() < probAzar) return Math.floor(azar() * h.length);

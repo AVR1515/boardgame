@@ -38,6 +38,7 @@ export function Mesa() {
 export function Superposiciones() {
   const duelo = useJuego((s) => s.duelo);
   const nube = useJuego((s) => s.nube);
+  const faro = useJuego((s) => s.faro);
   const popup = useJuego((s) => s.rumboPopup);
   const solo = useJuego((s) => s.config.humanos === 1);
   return (
@@ -56,6 +57,12 @@ export function Superposiciones() {
           <div className="lado"><b>{NOMBRES[duelo.retador]}</b><div className={`dc ${duelo.revelado ? 'rev' : ''} ${duelo.revelado && duelo.ganador === duelo.retador ? 'gana' : ''}`}><div className="cara frente"><CartaUI carta={null} /></div><div className="cara reverso"><CartaUI carta={duelo.cartaRetador} /></div></div></div>
           <span className="vs">VS</span>
           <div className="lado"><b>{NOMBRES[duelo.rival]}</b><div className={`dc ${duelo.revelado ? 'rev' : ''} ${duelo.revelado && duelo.ganador === duelo.rival ? 'gana' : ''}`}><div className="cara frente"><CartaUI carta={null} /></div><div className="cara reverso"><CartaUI carta={duelo.cartaRival} /></div></div></div>
+        </div>
+      )}
+      {faro && (
+        <div className="faro" role="status" aria-label={`Mano de ${NOMBRES[faro.de]}`}>
+          <b>Mano de {NOMBRES[faro.de]}</b>
+          <div className="faro-cartas">{faro.cartas.map((c) => <CartaUI key={c.id} carta={c} pequena />)}</div>
         </div>
       )}
       {nube && (
