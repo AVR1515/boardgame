@@ -24,7 +24,7 @@ export function Fichas({ np, viajeros }: { np: number; viajeros?: number[] }) {
       const sombra = new THREE.Mesh(sombraGeo, sombraMat.clone());
       sombra.rotation.x = -Math.PI / 2; sombra.renderOrder = 3;
       r.add(viajero.grupo, sombra);
-      fichas.push({ i, viajero, pos: 0, yaw: 0, sombra });
+      fichas.push({ i, viajero, pos: 0, suelo: Y_SUPERIOR, yaw: 0, sombra });
     }
     mundo.fichas = fichas;
     fichas.forEach((f) => colocarFicha(f, 0));
@@ -38,11 +38,11 @@ export function Fichas({ np, viajeros }: { np: number; viajeros?: number[] }) {
       for (let k = 0; k < 5; k++) {
         const m = polvo.current[sig++ % polvo.current.length];
         const a = (k / 5) * Math.PI * 2 + Math.random() * 0.8;
-        m.position.set(p.x, Y_SUPERIOR + 0.1, p.z); m.visible = true;
+        m.position.set(p.x, p.y + 0.1, p.z); m.visible = true;
         (m.material as THREE.MeshBasicMaterial).opacity = 0.75;
         void anima(0.5, (u) => {
           const e = salida(u);
-          m.position.set(p.x + Math.cos(a) * 0.55 * e, Y_SUPERIOR + 0.1 + 0.22 * e, p.z + Math.sin(a) * 0.55 * e);
+          m.position.set(p.x + Math.cos(a) * 0.55 * e, p.y + 0.1 + 0.22 * e, p.z + Math.sin(a) * 0.55 * e);
           m.scale.setScalar(0.7 + 1.1 * e);
           (m.material as THREE.MeshBasicMaterial).opacity = 0.75 * (1 - u);
           if (u >= 1) m.visible = false;
@@ -62,8 +62,8 @@ export function Fichas({ np, viajeros }: { np: number; viajeros?: number[] }) {
     for (const f of mundo.fichas) {
       f.viajero.actualizar(dt, t.current + f.i * 0.7);
       const g = f.viajero.grupo.position;
-      const alto = Math.max(0, g.y - Y_SUPERIOR);
-      f.sombra.position.set(g.x, Y_SUPERIOR + 0.04, g.z);
+      const alto = Math.max(0, g.y - f.suelo);
+      f.sombra.position.set(g.x, f.suelo + 0.04, g.z);
       const e = 1 / (1 + alto * 0.7);
       f.sombra.scale.setScalar(e);
       (f.sombra.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.65 * e;

@@ -38,6 +38,56 @@ export function dibujarFlor(c: CanvasRenderingContext2D, centro = COLOR_PALO.flo
   c.fillStyle = centro; c.beginPath(); c.arc(0, 0, 24 * k, 0, 7); c.fill();
 }
 
+/** Íconos de las casillas de acción (blancos sobre el color de la casilla). */
+function dibujarAccion(c: CanvasRenderingContext2D, t: TipoCasilla): void {
+  c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineJoin = 'round';
+  if (t === 'brisa') {
+    c.lineWidth = 15;
+    for (const [y, l] of [[-52, 150], [0, 176], [52, 130]] as const) {
+      c.beginPath(); c.moveTo(-88, y); c.lineTo(-88 + l * 0.55, y); c.bezierCurveTo(-88 + l, y, -88 + l, y - 40, -88 + l - 24, y - 40); c.bezierCurveTo(-88 + l - 50, y - 40, -88 + l - 50, y - 8, -88 + l - 26, y - 8); c.stroke();
+    }
+  } else if (t === 'fuente') {
+    c.beginPath(); c.moveTo(0, -94); c.bezierCurveTo(78, -6, 78, 84, 0, 84); c.bezierCurveTo(-78, 84, -78, -6, 0, -94); c.fill();
+    c.fillStyle = '#7FB8E6'; c.beginPath(); c.ellipse(-26, 28, 13, 24, 0.4, 0, 7); c.fill();
+  } else if (t === 'mercado') {
+    c.beginPath(); c.moveTo(-86, -6); c.lineTo(86, -6); c.lineTo(62, 78); c.lineTo(-62, 78); c.closePath(); c.fill();
+    c.lineWidth = 16; c.beginPath(); c.arc(0, -6, 56, Math.PI, 0); c.stroke();
+    c.strokeStyle = '#E08A3C'; c.lineWidth = 9; for (const x of [-30, 0, 30]) { c.beginPath(); c.moveTo(x, 6); c.lineTo(x * 0.8, 64); c.stroke(); }
+  } else if (t === 'faro') {
+    c.beginPath(); c.moveTo(-34, 92); c.lineTo(34, 92); c.lineTo(20, -36); c.lineTo(-20, -36); c.closePath(); c.fill();
+    c.fillRect(-28, -62, 56, 26); c.beginPath(); c.moveTo(-34, -62); c.lineTo(0, -92); c.lineTo(34, -62); c.closePath(); c.fill();
+    c.lineWidth = 12; for (const [x, y] of [[-78, -52], [-86, -18], [78, -52], [86, -18]] as const) { c.beginPath(); c.moveTo(x * 0.62, y * 0.9 - 8); c.lineTo(x, y); c.stroke(); }
+    c.fillStyle = '#F2D16B'; c.fillRect(-14, -58, 28, 18);
+  } else if (t === 'tormenta') {
+    for (const [x, y, r] of [[-46, 0, 40], [0, -20, 54], [46, 4, 38]] as const) { c.beginPath(); c.arc(x, y - 22, r, 0, 7); c.fill(); }
+    c.fillRect(-84, -22, 168, 40);
+    c.fillStyle = '#FFD23F'; c.beginPath(); c.moveTo(10, 14); c.lineTo(-30, 14); c.lineTo(-8, 52); c.lineTo(-28, 52); c.lineTo(-2, 100); c.lineTo(40, 40); c.lineTo(16, 40); c.closePath(); c.fill();
+  } else if (t === 'niebla') {
+    c.lineWidth = 17;
+    for (const [y, a] of [[-54, 50], [-8, 78], [38, 62], [80, 40]] as const) { c.beginPath(); c.moveTo(-a - 30, y); c.bezierCurveTo(-a * 0.4, y - 16, a * 0.4, y + 16, a + 30, y); c.stroke(); }
+  } else if (t === 'peaje') {
+    c.fillRect(-92, -16, 184, 44);
+    c.fillStyle = '#8A6A4A'; for (let x = -76; x < 86; x += 48) { c.beginPath(); c.moveTo(x, -16); c.lineTo(x + 22, -16); c.lineTo(x + 6, 28); c.lineTo(x - 16, 28); c.closePath(); c.fill(); }
+    c.fillStyle = '#fff'; c.fillRect(-82, 28, 22, 66); c.fillRect(60, 28, 22, 66);
+  } else if (t === 'suerte') {
+    c.beginPath(); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 44 : 100; c.lineTo(Math.cos(a) * r, Math.sin(a) * r + 6); } c.closePath(); c.fill();
+  }
+}
+
+/** Letrero para los arcos (fondo de color con texto grande). */
+export function texturaLetrero(texto: string, fondo = TINTA, tinta = '#fff'): THREE.CanvasTexture {
+  const clave = 'letrero-' + texto + fondo;
+  const hit = cache.get(clave); if (hit) return hit;
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = fondo; c.beginPath(); c.roundRect(0, 0, 512, 160, 30); c.fill();
+  c.strokeStyle = '#C9A24A'; c.lineWidth = 8; c.beginPath(); c.roundRect(10, 10, 492, 140, 22); c.stroke();
+  c.fillStyle = tinta; c.font = '800 78px Fraunces Variable, Fraunces, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(texto, 256, 86);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  cache.set(clave, tex); return tex;
+}
+
 /** Símbolo de una casilla (fondo transparente; el color de la casilla viene del material). */
 export function texturaCasilla(t: TipoCasilla): THREE.CanvasTexture {
   return lienzo((c) => {
@@ -54,7 +104,7 @@ export function texturaCasilla(t: TipoCasilla): THREE.CanvasTexture {
     } else if (t === 'adivina') {
       c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-96, 0); c.quadraticCurveTo(0, -92, 96, 0); c.quadraticCurveTo(0, 92, -96, 0); c.fill();
       c.fillStyle = ESPECIAL; c.beginPath(); c.arc(0, 0, 36, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(10, -10, 10, 0, 7); c.fill();
-    }
+    } else dibujarAccion(c, t);
   }, 'cas-' + t);
 }
 

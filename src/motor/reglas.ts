@@ -85,15 +85,18 @@ export const NOMBRE_CASILLA: Record<TipoCasilla | 'meta', string> = {
 export const esGiro = (c: Carta | null | undefined): c is Extract<Carta, { g: Giro }> => !!c && 'g' in c;
 export const esNumero = (c: Carta | null | undefined): c is CartaNumero => !!c && 'k' in c;
 
+/** El Norte del anillo interior empieza 2 casillas antes de su entrada (así queda alineado con el de afuera). */
+export const DESFASE_INT = 2;
+
 /**
  * Zona de una posición (0 Norte, 1 Este, 2 Sur, 3 Oeste). Exterior (40): Norte = casillas 36–5 (la salida queda casi al centro),
- * Este 6–15, Sur 16–25, Oeste 26–35. Interior (32): cuatro zonas de 8 alineadas con las de afuera (Norte = 28–31 y 0–3);
+ * Este 6–15, Sur 16–25, Oeste 26–35. Interior (32): cuatro zonas de 8 alineadas con las de afuera (Norte = 30, 31 y 0–5);
  * la meta cuenta como la última casilla.
  */
 export const zona = (pos: number): number => {
   if (pos < N) return Math.floor(((pos + N / 8 - 1) % N) / (N / 4));
   const k = Math.min(pos - N, N_INT - 1);
-  return Math.floor(((k + N_INT / 8) % N_INT) / (N_INT / 4));
+  return Math.floor(((k + DESFASE_INT) % N_INT) / (N_INT / 4));
 };
 
 /**

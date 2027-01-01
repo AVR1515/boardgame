@@ -275,7 +275,7 @@ legend { font:800 16px Figtree, sans-serif; margin:0 auto 8px; }
   .hud { right:calc(var(--colw) + var(--lado-d)); padding-top:max(6px, env(safe-area-inset-top)); gap:4px; }
   .chip { min-height:40px; font-size:13px; padding:0 8px; }
   .icono { min-width:40px; min-height:40px; }
-  .jugadores { padding:3px 8px; grid-template-columns:repeat(auto-fit, minmax(92px, 1fr)); font-size:11.5px; gap:2px 8px; }
+  .jugadores { padding:3px 8px; grid-template-columns:repeat(auto-fit, minmax(80px, 1fr)); font-size:11.5px; gap:2px 6px; }
   .jv { font-size:10px; }
   .leyenda { position:fixed; left:max(12px, var(--lado-i)); bottom:max(8px, env(safe-area-inset-bottom)); max-width:calc(100vw - var(--colw) - 32px); min-height:30px; font-size:13px; padding:4px 12px; z-index:3; }
   .abajo { display:contents; }

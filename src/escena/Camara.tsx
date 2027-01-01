@@ -57,7 +57,7 @@ export function Camara() {
     const tg = Math.tan((cam.fov * Math.PI) / 360);
     // En pantallas bajas (computadora, tablet horizontal) los controles ocupan buena parte del alto: el tablero debe caber en lo que queda.
     const libre = THREE.MathUtils.clamp((size.height - (r.corta ? r.arriba : 300)) / size.height, 0.5, 1);
-    return Math.max(14.8 / (tg * aspecto), 13.2 / (tg * libre)) * 1.04;
+    return Math.max(19 / (tg * aspecto), 17 / (tg * libre)) * 1.04;
   };
 
   useFrame((state, dt) => {

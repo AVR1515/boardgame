@@ -8,7 +8,7 @@ import { COLOR_PALO, TINTA } from './colores.ts';
 import { texturaCentro, texturaPunta } from './texturas.ts';
 import { matCanto, matImpreso, matLacado, matLaton, matMadera } from './materiales.ts';
 import { PAPEL, ROBLE } from './colores.ts';
-import { ANCHO_RUTA, puntoEn, sInicioCasilla } from './geometria.ts';
+import { ANCHO_RUTA, EXT, INT, NIVEL_INT, casillasDeZona } from './geometria.ts';
 import { anima, mezcla, rebote, suave } from '../director/tiempo.ts';
 import { sonidos } from '../director/sonido.ts';
 import { mundo } from './mundo.ts';
@@ -93,23 +93,27 @@ export function Rosa() {
 /** Halos luminosos que marcan cada zona del tablero cuando su palo cambia. */
 export function Zonas() {
   const mats = useRef<THREE.MeshBasicMaterial[]>([]);
-  const geos = useMemo(() => [0, 1, 2, 3].map((z) => {
-    // Zona z: casillas (8z + 29 … 8z + 36) − 32 → desde el inicio de la casilla 8z+29 hasta el de 8z+37.
-    const s0 = sInicioCasilla(8 * z + 29) + 0.1, s1 = sInicioCasilla(8 * z + 37) - 0.1;
+  // Cada zona tiene un halo en cada anillo (10 casillas afuera, 8 adentro); el de adentro va un escalón más alto.
+  const geos = useMemo(() => [0, 1, 2, 3].flatMap((z) => ([0, 1] as const).map((k) => {
+    const a = k === 0 ? EXT : INT;
+    const { primera, cuenta } = casillasDeZona(k, z);
+    const s0 = a.sInicio(primera) + 0.1, s1 = a.sInicio(primera + cuenta) - 0.1;
     const K = 40, pts: THREE.Vector2[] = [];
     const d1 = ANCHO_RUTA / 2 + 0.12, d2 = ANCHO_RUTA / 2 + 0.75;
-    for (let k = 0; k <= K; k++) { const p = puntoEn(s0 + ((s1 - s0) * k) / K); pts.push(new THREE.Vector2(p.x + p.nx * d2, -(p.z + p.nz * d2))); }
-    for (let k = K; k >= 0; k--) { const p = puntoEn(s0 + ((s1 - s0) * k) / K); pts.push(new THREE.Vector2(p.x + p.nx * d1, -(p.z + p.nz * d1))); }
+    for (let j = 0; j <= K; j++) { const p = a.puntoEn(s0 + ((s1 - s0) * j) / K); pts.push(new THREE.Vector2(p.x + p.nx * d2, -(p.z + p.nz * d2))); }
+    for (let j = K; j >= 0; j--) { const p = a.puntoEn(s0 + ((s1 - s0) * j) / K); pts.push(new THREE.Vector2(p.x + p.nx * d1, -(p.z + p.nz * d1))); }
     const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 0.12, bevelEnabled: false });
-    g.rotateX(-Math.PI / 2); return g;
-  }), []);
+    g.rotateX(-Math.PI / 2); g.translate(0, k * NIVEL_INT, 0); return g;
+  })), []);
 
   useEffect(() => {
     mundo.zonas = {
       resplandor(z, palo) {
-        const m = mats.current[z]; if (!m) return;
-        m.color.set(COLOR_PALO[palo]);
-        void anima(2.0, (u) => { m.opacity = u < 0.2 ? u / 0.2 : Math.max(0, 1 - (u - 0.2) / 0.8); });
+        for (const m of [mats.current[2 * z], mats.current[2 * z + 1]]) {
+          if (!m) continue;
+          m.color.set(COLOR_PALO[palo]);
+          void anima(2.0, (u) => { m.opacity = u < 0.2 ? u / 0.2 : Math.max(0, 1 - (u - 0.2) / 0.8); });
+        }
       },
     };
     return () => { mundo.zonas = null; };

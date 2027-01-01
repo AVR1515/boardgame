@@ -78,7 +78,7 @@ export function Escena({ np, viajeros, calidad = 'alta', medir = false, alLento 
         color="#FFE2B0"
         castShadow
         shadow-mapSize={calidad === 'alta' ? [2048, 2048] : [1024, 1024]}
-        shadow-camera-left={-18} shadow-camera-right={18} shadow-camera-top={18} shadow-camera-bottom={-18}
+        shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={24} shadow-camera-bottom={-24}
         shadow-camera-near={5} shadow-camera-far={80}
         shadow-bias={-0.0004} shadow-normalBias={0.03}
       />

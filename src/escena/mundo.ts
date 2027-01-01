@@ -4,14 +4,16 @@ import * as THREE from 'three';
 import type { Object3D } from 'three';
 import type { Carta, Palo } from '../motor/index.ts';
 import type { Viajero } from './viajero.ts';
-import { centroCasilla } from './geometria.ts';
+import { TARIMA, TARIMA_RADIO, ubicar } from './geometria.ts';
 import { Y_SUPERIOR } from './Tablero.tsx';
 
 export interface Ficha {
   i: number;
   viajero: Viajero;
-  /** Pasos totales recorridos (0–64+). La casilla es pos % 32. */
+  /** Posición absoluta: 0–39 anillo exterior, 40–71 interior, 72 meta. */
   pos: number;
+  /** Altura del suelo bajo la ficha (cambia al subir la rampa). */
+  suelo: number;
   yaw: number;
   sombra: THREE.Mesh;
 }
@@ -55,10 +57,15 @@ export const mundo = {
 
 /**
  * Sitio de cada jugador dentro de una casilla, para que nunca se encimen: hasta 3 en fila a lo ancho,
- * y con 4–6 en dos columnas y varias filas a lo largo de la ruta.
+ * y con 4–6 en dos columnas y varias filas a lo largo de la ruta. En la meta se reparten en círculo sobre la tarima.
  */
 export function posicionMundo(pos: number, carril: number, np: number, alto = 0): THREE.Vector3 {
-  const c = centroCasilla(((pos % 32) + 32) % 32);
+  const c = ubicar(pos);
+  if (c.anillo === 2) {
+    const a = (carril / np) * Math.PI * 2 + 0.4;
+    const r = np > 1 ? 0.62 : 0;
+    return new THREE.Vector3(TARIMA.x + Math.cos(a) * r, Y_SUPERIOR + c.nivel + alto, TARIMA.z + Math.sin(a) * r);
+  }
   let lat: number, tan = 0;
   if (np <= 3) lat = (carril - (np - 1) / 2) * 0.66;
   else {
@@ -66,7 +73,7 @@ export function posicionMundo(pos: number, carril: number, np: number, alto = 0)
     lat = ((carril % 2) - 0.5) * 0.92;
     tan = (Math.floor(carril / 2) - (filas - 1) / 2) * 0.66;
   }
-  return new THREE.Vector3(c.x + c.nx * lat + c.tx * tan, Y_SUPERIOR + alto, c.z + c.nz * lat + c.tz * tan);
+  return new THREE.Vector3(c.x + c.nx * lat + c.tx * tan, Y_SUPERIOR + c.nivel + alto, c.z + c.nz * lat + c.tz * tan);
 }
 
 export function yawHacia(a: THREE.Vector3, b: THREE.Vector3): number {
@@ -79,7 +86,10 @@ export function colocarFicha(f: Ficha, pos: number): void {
   f.pos = pos;
   const p = posicionMundo(pos, f.i, np);
   f.viajero.grupo.position.copy(p);
-  const c = centroCasilla(((pos % 32) + 32) % 32);
-  f.yaw = Math.atan2(c.tx, c.tz);
+  f.suelo = p.y;
+  const c = ubicar(pos);
+  f.yaw = c.anillo === 2 ? Math.atan2(TARIMA.nx, TARIMA.nz) + Math.PI : Math.atan2(c.tx, c.tz);
   f.viajero.grupo.rotation.y = f.yaw;
 }
+
+export { TARIMA_RADIO };

@@ -2,7 +2,7 @@
 // Playa y sol · muelle y olas · montes con nieve · jardín de flores. Todo es decoración fija: no sabe de reglas.
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { ANCHO_RUTA, LARGO_CASILLA, puntoEn, sInicioCasilla } from './geometria.ts';
+import { ANCHO_RUTA, EXT, casillasDeZona } from './geometria.ts';
 import { COLOR_PALO } from './colores.ts';
 import { granoPapel } from './materiales.ts';
 
@@ -10,7 +10,8 @@ const PISO = 0.62; // altura aproximada de la hierba de la isla
 
 /** Punto de la zona z: u (0–1) a lo largo, d metros hacia afuera del borde de la ruta. */
 function sitio(z: number, u: number, d: number) {
-  const p = puntoEn(sInicioCasilla(8 * z + 29) + u * 8 * LARGO_CASILLA);
+  const { primera, cuenta } = casillasDeZona(0, z);
+  const p = EXT.puntoEn(EXT.sInicio(primera) + u * cuenta * EXT.largoCasilla);
   const o = ANCHO_RUTA / 2 + d;
   return { x: p.x + p.nx * o, z: p.z + p.nz * o, yaw: Math.atan2(p.nx, p.nz) };
 }

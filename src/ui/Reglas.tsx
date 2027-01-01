@@ -5,7 +5,7 @@ export function Reglas() {
   return (
     <div className="reglas">
       <h3>La meta</h3>
-      <p>Ser el primero en dar <b>dos vueltas</b> a la ruta de 32 casillas (64 pasos), o ser el <b>último que conserve fichas</b>. No hay dados: avanzas con las cartas que tú escoges.</p>
+      <p>Ser el primero en dar <b>dos vueltas</b>: primero por el anillo de afuera (40 casillas) y, por la rampa, por el de adentro (32 casillas) hasta la tarima de la meta (72 pasos en total). O ser el <b>último que conserve fichas</b>. No hay dados: avanzas con las cartas que tú escoges.</p>
       <h3>Tus fichas</h3>
       <p>Cada jugador empieza con <b>5 fichas</b>. Al terminar cada ronda, <b>quien va más atrás pierde una</b> (si hay empate en el último lugar, nadie). Si te quedas sin fichas, quedas fuera. Para recordar la vuelta, pon un anillo en tu ficha al terminar la primera.</p>
       <h3>Tu mano</h3>
@@ -22,7 +22,7 @@ export function Reglas() {
       <h3>Descansar</h3>
       <p>Si tu mano no te gusta, en vez de jugar una carta puedes <b>descansar</b>: cambias las cuatro cartas por otras nuevas y avanzas 1.</p>
       <h3>La rosa y las zonas</h3>
-      <p>La isla tiene cuatro zonas de ocho casillas: Norte, Este, Sur y Oeste. La rosa del centro le asigna un palo a cada zona. Si juegas una carta del palo de la zona donde estás, avanza <b>3 más</b> («en casa»). Al empezar: Sol al Norte, Mar al Este, Monte al Sur y Flor al Oeste. Como la rosa gira cada ronda, el palo de tu zona va cambiando.</p>
+      <p>La isla tiene cuatro zonas (diez casillas afuera y ocho adentro): Norte, Este, Sur y Oeste. La rosa del centro le asigna un palo a cada zona. Si juegas una carta del palo de la zona donde estás, avanza <b>3 más</b> («en casa»). Al empezar: Sol al Norte, Mar al Este, Monte al Sur y Flor al Oeste. Como la rosa gira cada ronda, el palo de tu zona va cambiando.</p>
       <h3>Compañeros de viaje</h3>
       <p>Si juegas el <b>mismo número</b> que el jugador anterior, tú y él avanzan <b>2 pasos más</b>.</p>
       <h3>Cartas de giro</h3>
@@ -38,6 +38,15 @@ export function Reglas() {
         <li><b>Atajo:</b> avanzas 3 más.</li>
         <li><b>Duelo:</b> retas a un rival. Cada uno juega una carta de su mano y el número más alto <b>gana una ficha del otro</b>. Un giro vale 0. En empate no pasa nada. Los dos reponen.</li>
         <li><b>Adivina:</b> escoges a un rival y nombras un palo. Si tiene en la mano alguna carta con número de ese palo, <b>te da una ficha</b>.</li>
+      
+        <li><b>Brisa:</b> te empuja 2 casillas hacia adelante.</li>
+        <li><b>Fuente:</b> ganas una ficha (sin pasar de las que empezaste).</li>
+        <li><b>Mercado:</b> puedes cambiar una carta de tu mano por otra nueva, o quedarte como estás y retroceder 1.</li>
+        <li><b>Faro:</b> escoges a un rival y, solo tú, ves un vistazo de su mano.</li>
+        <li><b>Tormenta:</b> retrocedes 3 casillas (en el anillo de adentro no sales de él).</li>
+        <li><b>Niebla:</b> pierdes tu próximo turno.</li>
+        <li><b>Peaje:</b> pagas tu carta con número más alta y repones otra.</li>
+        <li><b>Suerte:</b> sacas una tarjeta sorpresa: puede darte o quitarte una ficha, avanzar, retroceder, cambiarte la mano o hacerte perder un turno.</li>
       </ul>
       <h3>Huellas</h3>
       <p>Si juegas «en casa», tu carta se queda boca arriba en la casilla de donde saliste (no en la salida). Quien caiga después sobre ella puede cambiarla por una carta de su mano.</p>

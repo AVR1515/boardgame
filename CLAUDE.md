@@ -46,7 +46,7 @@ Toda la interfaz va en español. El encargo completo está en `PROMPT.md`; el di
 - Estado `version: 2`; `ctx = {orden, t, sub, resp, carta, …}`; preguntas: carta, rosa, amiga, rival, palo, duelo (simultáneo), cambio. `npm run simular` (motor actual) y `npm run simular:clasico`.
 - Director: eventos `turno`, `carta_jugada`, `valor_carta`, `descanso` (nuevos); `visual.turno` marca de quién es el turno.
 
-## Dos anillos (v0.12.0, motor listo; escena 3D pendiente)
+## Dos anillos (v0.12.0, motor y escena 3D listos)
 - Posición absoluta `pos`: 0–39 anillo exterior (`CASILLAS`, `N = 40`), 40–71 interior (`CASILLAS_INT`, `N_INT = 32`), `META = 72`. `tipoCasilla(pos)`, `vuelta(pos)`, `zona(pos)` (absoluta; exterior: 4 zonas de 10, interior: 4 de 8). Las huellas y eventos con `casilla` usan `pos` absoluta.
 - Casillas nuevas: brisa, fuente, mercado (pregunta `mercado`), faro (evento privado `faro` con `para`), tormenta (`retroceso`), niebla (`salta` → `turno_perdido`), peaje (descarta la carta más alta), suerte (`SUERTES`, `mazoSuerte`). Estado `version: 3`; guardado `v: 4`.
 - Medición (500 partidas): ≈8 rondas por partida (2 jugadores ≈7, casi siempre ganan por fichas).
@@ -91,3 +91,5 @@ Versión: se cambia en `package.json` (formato `0.7.0`; la app la muestra como `
 - Duración: con anillos de 40 + 32 casillas ≈8 rondas. En 2 jugadores el que va atrás pierde una ficha por ronda y suele quedar fuera antes de la meta (80 % de las partidas).
 - **Desempate final:** `motor.js` mide la carta más fuerte con la rosa ya girada y las posiciones finales, no las de la comparación. Se portó igual (fiel); se propone medirla al comparar.
 - Caso extremo sin cartas para reponer (mazo y descarte vacíos): el motor lo tolera (mano con menos de 4), pero no ocurre en 10,000+ partidas simuladas.
+
+- Escena de dos anillos: `escena/geometria.ts` (`EXT` 40 casillas y `INT` 32, `ubicar(pos)` → sitio en el anillo exterior/interior/tarima de meta, `casillasDeZona`, `TARIMA`); `mundo.posicionMundo(pos, carril, np)` devuelve también la altura (el interior está `NIVEL_INT` más alto; `Ficha.suelo` guarda el suelo bajo la ficha); `Tablero.tsx` dibuja anillos, rampa, arcos, tarima y un objeto por casilla de acción (`Objeto`); íconos en `texturas.ts` (`dibujarAccion`).

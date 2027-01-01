@@ -2,9 +2,8 @@
 // Nunca decide reglas: solo cuenta lo que el motor ya resolvió.
 import * as THREE from 'three';
 import type { Evento } from '../motor/index.ts';
-import { PALOS, frase } from '../motor/index.ts';
+import { META, PALOS, frase } from '../motor/index.ts';
 import { colocarFicha, mundo, posicionMundo, yawHacia, type Ficha } from '../escena/mundo.ts';
-import { Y_SUPERIOR } from '../escena/Tablero.tsx';
 import { anima, cancelarTodo, espera, mezcla, reloj, suave } from './tiempo.ts';
 import { sonidos } from './sonido.ts';
 import { useAjustes } from '../ajustes.ts';
@@ -56,10 +55,12 @@ async function saltoCasilla(f: Ficha, hasta: number, opc: { primero: boolean; ul
   const alto = opc.alto ?? ALTO_SALTO;
   await anima(DUR_SALTO, (u) => {
     const p = v.grupo.position;
-    p.set(mezcla(a.x, b.x, u), Y_SUPERIOR + 4 * alto * u * (1 - u), mezcla(a.z, b.z, u));
+    p.set(mezcla(a.x, b.x, u), mezcla(a.y, b.y, u) + 4 * alto * u * (1 - u), mezcla(a.z, b.z, u));
+    f.suelo = mezcla(a.y, b.y, suave(u));
     v.fijarAplaste(-0.55 * Math.sin(Math.PI * u) + sqIni * Math.max(0, 1 - u * 5));
   });
   v.grupo.position.copy(b);
+  f.suelo = b.y;
   f.pos = hasta;
   fijarPos(f.i, hasta);
   mundo.polvo(b);
@@ -70,6 +71,8 @@ async function saltoCasilla(f: Ficha, hasta: number, opc: { primero: boolean; ul
 
 /** Mueve una ficha casilla por casilla (adelante o atrás). Nunca se desliza ni aparece de golpe. */
 export async function moverFicha(f: Ficha, hasta: number, opc: { alto?: number } = {}): Promise<void> {
+  // La meta es una sola tarima: pasarse de la meta no hace dar más saltos.
+  hasta = Math.min(hasta, META);
   const dir = Math.sign(hasta - f.pos);
   if (!dir) return;
   mundo.camara?.seguir(f.viajero.grupo);
@@ -89,8 +92,8 @@ async function relevo(a: Ficha, b: Ficha): Promise<void> {
   await espera(0.25);
   sonidos.relevo();
   await Promise.all([
-    anima(0.9, (u) => { const e = suave(u); a.viajero.grupo.position.set(mezcla(pa.x, pb.x, e), Y_SUPERIOR + 4 * 2.6 * u * (1 - u), mezcla(pa.z, pb.z, e)); a.viajero.grupo.rotation.y += 0.28; a.viajero.fijarAplaste(-0.4 * Math.sin(Math.PI * u)); }),
-    anima(0.9, (u) => { const e = suave(u); b.viajero.grupo.position.set(mezcla(pb.x, pa.x, e), Y_SUPERIOR + 4 * 1.6 * u * (1 - u), mezcla(pb.z, pa.z, e)); b.viajero.grupo.rotation.y -= 0.28; b.viajero.fijarAplaste(-0.4 * Math.sin(Math.PI * u)); }),
+    anima(0.9, (u) => { const e = suave(u); a.viajero.grupo.position.set(mezcla(pa.x, pb.x, e), mezcla(pa.y, pb.y, e) + 4 * 2.6 * u * (1 - u), mezcla(pa.z, pb.z, e)); a.viajero.grupo.rotation.y += 0.28; a.viajero.fijarAplaste(-0.4 * Math.sin(Math.PI * u)); }),
+    anima(0.9, (u) => { const e = suave(u); b.viajero.grupo.position.set(mezcla(pb.x, pa.x, e), mezcla(pb.y, pa.y, e) + 4 * 1.6 * u * (1 - u), mezcla(pb.z, pa.z, e)); b.viajero.grupo.rotation.y -= 0.28; b.viajero.fijarAplaste(-0.4 * Math.sin(Math.PI * u)); }),
   ]);
   const posA = a.pos; a.pos = b.pos; b.pos = posA;
   colocarFicha(a, a.pos); colocarFicha(b, b.pos);

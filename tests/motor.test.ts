@@ -166,9 +166,10 @@ describe('tablero de dos anillos y casillas de acción', () => {
     expect(dentro).toEqual([8, 8, 8, 8]);
     expect(zona(0)).toBe(0);
     expect(zona(N)).toBe(0); // entrada al interior, también Norte
-    expect(zona(N + 5)).toBe(1);
-    expect(zona(N + 13)).toBe(2);
-    expect(zona(N + 21)).toBe(3);
+    expect(zona(N + 5)).toBe(0);
+    expect(zona(N + 6)).toBe(1);
+    expect(zona(N + 14)).toBe(2);
+    expect(zona(N + 22)).toBe(3);
     expect(zona(META)).toBe(0);
   });
 
